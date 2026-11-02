@@ -105,11 +105,11 @@
   :desc "ArtByte was a glossy magazine dedicated to covering net.art and many other forms of digital art. It was distributed across the United States until it ceased publication in 2001."
   :link "/posts/2021-09-07-fix-my-code.html"
   :link-name "Fix My Code"}
- #_{:title "Principles of Technorealism"
+ {:title "Principles of Technorealism"
   :date #time/date "1998-03-12"
   :desc "&ldquo;Technorealism demands that we think critically about the role that tools and interfaces play in human evolution and everyday life. Integral to this perspective is our understanding that the current tide of technological transformation, while important and powerful, is actually a continuation of waves of change that have taken place throughout history. Looking, for example, at the history of the automobile, television, or the telephone -- not just the devices but the institutions they became -- we see profound benefits as well as substantial costs.&rdquo;"
   :footer "Technorealism Overview"
-  :link "/posts/2026-06-15-program.html"
+  :link "/posts/2026-11-02-program.html"
   :link-name "Program"
   :image nil}
  {:title "Framework for Global Electronic Commerce"
@@ -181,11 +181,11 @@
   :link "/posts/2020-10-21-software-preservation-networked-art.html"
   :link-name "Software Preservation in Networked Art"
   :image nil}
-#_{:title "Haunted House for the Atari 2600"
+{:title "Haunted House for the Atari 2600"
   :geo "Sunnyvale, CA, US"
   :date #time/year-month "1982-02"
   :desc "<em>Haunted House</em> (1982, Atari Inc.) is one of the earliest examples of the survival horror genre, which would not be well defined until <em>Alone in the Dark</em> (1992, Atari SA, née Infogrames) and <em>Alien vs. Predator</em> (1994, Atari Corp.). The scrolling playfield was innovative for its time and provided a sense that something could be lurking around the corner."
-  :link "/posts/2026-06-15-program.html"
+  :link "/posts/2026-11-02-program.html"
   :link-name "Program"}
  {:title "VDT"
   :geo nil
