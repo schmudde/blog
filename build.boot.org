@@ -10,7 +10,8 @@ This README is also the ~build.boot~ file as a literate [[https://orgmode.org/wo
 
 - Install
     - [[https://github.com/boot-clj/boot#install][boot]]
-    - Pandoc and pandoc-sidenote: ~sudo apt-get install pandoc~, ~sudo apt-get install pandoc-sidenote~
+    - [[https://pandoc.org/installing.html][Pandoc]] *3.0 or newer* (the sidenote filter needs it). Debian 13 ships 3.1.11; on older systems install the ~.deb~ from [[https://github.com/jgm/pandoc/releases][pandoc's GitHub releases]].
+    - pandoc-sidenote is vendored as a Lua filter in ~filters/pandoc-sidenote.lua~; nothing else to install.
 - To build the website, run ~boot build~.
 - To start a development server, run ~boot dev~.
 
@@ -30,13 +31,14 @@ This README is also the ~build.boot~ file as a literate [[https://orgmode.org/wo
 
 - [[https://github.com/jez/tufte-pandoc-css][Tufte Pandoc CSS]]
 - ~perun/pandoc~ builds the HTML from markdown in Perun.
-    - ~sudo apt install pandoc~
+    - Requires pandoc 3.0+ (see Install above).
     - Supports [[https://pandoc.org/MANUAL.html#footnotes][footnotes]], unlinke the default Perun plugin.
         - The default is equivalent to: ~pandoc 2020-04-11-perun-blog-2.md -f markdown -t html5 -o test.html~
     - [[https://github.com/jez/pandoc-sidenote][Pandoc Sidenote]] for creating sidenotes rather than footnotes.
-        - Called by ~pandoc --filter pandoc-sidenote~.
-        - In Perun, default ~["-f" "markdown" "-t" "html5"]~ &rarr; ~["--from" "markdown" "--to" "html5" "--filter" "pandoc-sidenote"]~
-        - ~sudo apt-set install pandoc-sidenote~
+        - Uses the Lua filter (release 0.26.0), vendored at ~filters/pandoc-sidenote.lua~. Called by ~pandoc --lua-filter filters/pandoc-sidenote.lua~.
+        - In Perun, default ~["-f" "markdown" "-t" "html5"]~ &rarr; ~["--from" "markdown" "--to" "html5" "--lua-filter" "filters/pandoc-sidenote.lua"]~
+        - Replaced the Haskell JSON filter (~apt install pandoc-sidenote~) in 2026-11: Debian 13 dropped the package and it only worked with pandoc 2.x.
+        - Margin notes need a space after the marker: ~[^x]: {-} text~, not ~[^x]: {-}text~.
     - ~:cmd-opts~ — CMD line options to pass to pandoc, (default ~["-f" "markdown" "-t" "html5"]~, which converts markdown files to html5).
 
 ** Tufte CSS
@@ -187,7 +189,7 @@ TODO: why do all ~css/~ dirs update every time I render, but not the ~*.css~ fil
 #+BEGIN_SRC clojure :tangle yes :tangle build.boot
   (deftask build []
     (comp (perun/global-metadata :filename "site.base.edn")
-          (perun/pandoc :cmd-opts ["--from" "markdown" "--to" "html5" "--filter" "pandoc-sidenote"])
+          (perun/pandoc :cmd-opts ["--from" "markdown" "--to" "html5" "--lua-filter" "filters/pandoc-sidenote.lua"])
           (perun/collection :renderer 'site.core/render-index-page :page "index.html"
                             :filterer (apply every-pred [post? published?]))
           (perun/collection :renderer 'site.core/render-index-page :page "books.html"
@@ -229,12 +231,12 @@ TODO: why do all ~css/~ dirs update every time I render, but not the ~*.css~ fil
 
 It's complex task, so I broke out a few details below.
 
-This site must render through [[https://pandoc.org/][pandoc]] to render [[https://edwardtufte.github.io/tufte-css/][tufte css]]-style sidenotes from the Markdown source. The ~pandoc-sidenote~ plugin does the heavy lifting.
+This site must render through [[https://pandoc.org/][pandoc]] to render [[https://edwardtufte.github.io/tufte-css/][tufte css]]-style sidenotes from the Markdown source. The ~pandoc-sidenote~ Lua filter (~filters/pandoc-sidenote.lua~) does the heavy lifting.
 
 The ~collection~ task renders links to all previous posts in ~index.html~. ~render~ actually does the rendering.
 
 #+BEGIN_SRC clojure :tangle no
-(perun/pandoc :cmd-opts ["--from" "markdown" "--to" "html5" "--filter" "pandoc-sidenote"])
+(perun/pandoc :cmd-opts ["--from" "markdown" "--to" "html5" "--lua-filter" "filters/pandoc-sidenote.lua"])
 (perun/collection :renderer 'site.core/render-index-page :page "index.html"
                   :filterer (apply every-pred [post? published?]))
 (perun/render :renderer 'site.core/render-post-pages

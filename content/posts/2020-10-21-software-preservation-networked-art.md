@@ -79,7 +79,7 @@ Digital artifacts that are the result of complex processes are extremely fragile
 
 ![*Software Preservation in Networked Art* slides](/img/2020-10-21-software-preservation-networked-art/software-preservation-in-networked-art.png)[^slides]
 
-[^slides]: {-}[Download](/slides/software-preservation-in-networked-art.pdf) the *Software Preservation in Networked Art* slides.
+[^slides]: {-} [Download](/slides/software-preservation-in-networked-art.pdf) the *Software Preservation in Networked Art* slides.
 
 A brief survey of net.art from the 1990s and early 00s demonstrates the challenges faced by curators and preservationists. The absence of physical art objects presents the central problem. Although some works of art can be meaningfully reproduced, often all that is left is documentation and some physical artifacts.
 

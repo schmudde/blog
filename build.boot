@@ -114,7 +114,7 @@
 
 (deftask build []
   (comp (perun/global-metadata :filename "site.base.edn")
-        (perun/pandoc :cmd-opts ["--from" "markdown" "--to" "html5" "--filter" "pandoc-sidenote"])
+        (perun/pandoc :cmd-opts ["--from" "markdown" "--to" "html5" "--lua-filter" "filters/pandoc-sidenote.lua"])
         (link-cards)
         (perun/collection :renderer 'site.core/render-index-page :page "index.html"
                           :filterer (apply every-pred [post? published?]))
