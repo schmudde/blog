@@ -10,6 +10,8 @@ location: Turin, Italy
 date-created: 2021-11-26
 date-modified: 2021-12-01
 date-published: 2021-12-02
+book-author: Yoshida Kenkō
+book-published: 1330
 in-language: en
 keywords: buddhism, go, oulipo, lusson, perec, roubaud, kay, journaling
 tags:

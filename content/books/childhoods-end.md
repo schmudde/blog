@@ -10,6 +10,8 @@ location: Berlin, Germany
 date-created: 2020-12-25
 date-modified: 2021-08-09
 date-published: 2020-12-25
+book-author: Arthur C. Clarke
+book-published: 1953
 in-language: en
 keywords: sci-fi, science fiction
 tags:

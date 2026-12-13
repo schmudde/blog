@@ -10,6 +10,8 @@ location: Peoria, IL
 date-created: 2024-12-15
 date-modified: 2025-01-11
 date-published: 2025-01-11
+book-author: Trevor Paglen
+book-published: 2008
 in-language: en
 keywords: pentagon, infosec, infowar, disinformation
 tags:

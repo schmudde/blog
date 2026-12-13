@@ -10,6 +10,8 @@ location: Peoria, IL, United States
 date-created: 2021-01-07
 date-modified: 2021-08-09
 date-published: 2021-01-07
+book-author: Caroline Moorehead
+book-published: 2019
 in-language: en
 keywords: italy, war, turin
 tags:

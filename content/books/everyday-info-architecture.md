@@ -10,6 +10,8 @@ location: Turin, Italy
 date-created: 2021-11-15
 date-modified: 2022-03-11
 date-published: 2021-11-15
+book-author: Lisa Maria Martin
+book-published: 2019
 in-language: en
 keywords: information architecture, sequences, findability, Wurman, LATCH
 tags:

@@ -1,5 +1,6 @@
 (ns site.core
-  (:require [hiccup.page :as page]
+  (:require [clojure.string]
+            [hiccup.page :as page]
             [site.layout :refer [body-template extract-image]]
             [site.timeline :as timeline]
             [ring.mock.request :as mock]))
@@ -95,10 +96,35 @@
    (when keywords [:meta {:itemprop "keywords" :content keywords}])
    (when in-language [:meta {:itemprop "inLanguage" :content in-language}])))
 
+(defn- schema-date
+  "Frontmatter dates arrive as java.util.Date (2022-05-07) or a number (1953)."
+  [d]
+  (if (instance? java.util.Date d)
+    (.format (java.text.SimpleDateFormat. "yyyy-MM-dd") d)
+    (str d)))
+
+(defn schema-dot-org-book-metadata
+  "schema.org itemReviewed Book for a book review, from its book-* frontmatter."
+  [{:keys [title book-author book-published book-isbn]}]
+  [:span {:itemprop "itemReviewed" :itemscope "itemscope" :itemtype "https://schema.org/Book"}
+   [:meta {:itemprop "name" :content title}]
+   (for [author (clojure.string/split (str book-author) #",\s*")]
+     [:span {:itemprop "author" :itemscope "itemscope" :itemtype "https://schema.org/Person"}
+      [:meta {:itemprop "name" :content author}]])
+   (when book-published
+     [:meta {:itemprop "datePublished" :content (schema-date book-published)}])
+   (when-not (clojure.string/blank? (str book-isbn))
+     [:meta {:itemprop "isbn" :content (str book-isbn)}])])
+
 (defn article-template [post]
-  (let [timeline (timeline/make-timeline-for-post (:permalink post))]
-    [:article.h-entry {:itemscope "itemscope" :itemtype "http://schema.org/BlogPosting"}
+  (let [timeline (timeline/make-timeline-for-post (:permalink post))
+        ;; Only pages with `book-author` frontmatter get schema.org Review/Book markup.
+        ;; Book pages without it (e.g. the "Taste of" or books w/o) stay BlogPosting.
+        review? (some? (:book-author post))]
+    [:article.h-entry {:itemscope "itemscope"
+                       :itemtype (if review? "http://schema.org/Review" "http://schema.org/BlogPosting")}
      (schema-dot-org-metadata post)
+     (when review? (schema-dot-org-book-metadata post))
      [:header
       [:a.u-url {:href (:permalink post) :title (:title post)}
        [:h1.btf-font.p-name {:itemprop "headline"} (:title post)]]
@@ -108,7 +134,7 @@
          (time-template (:date-published post))
          (hidden-updated-template post)
          [:span.ml4 [:i {:class "fa fa-tags"}] "&nbsp;"] (tags->links (:tags post))])]
-     [:section.e-content {:role "main" :itemprop "articleBody"}
+     [:section.e-content {:role "main" :itemprop (if review? "reviewBody" "articleBody")}
       (:content post)
       (when timeline
         [:div.embedded-timeline

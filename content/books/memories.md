@@ -10,6 +10,8 @@ location: Turin, Italy
 date-created: 2024-11-17
 date-modified: 2024-11-24
 date-published: 2024-11-24
+book-author: Lucy Schmudde
+book-published: 2023
 in-language: en
 keywords: memoir, journal, nebraska, chicago
 tags:

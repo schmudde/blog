@@ -10,6 +10,8 @@ location: Turin, Italy
 date-created: 2021-11-08
 date-modified: 2021-11-08
 date-published: 2021-11-08
+book-author: Doc Searls
+book-published: 2012
 in-language: en
 keywords: identity, protocols, capitalism, commons, advertising
 tags:

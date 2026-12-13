@@ -10,6 +10,8 @@ location: Berlin, Germany
 date-created: 2021-08-08
 date-modified: 2021-08-09
 date-published: 2021-08-09
+book-author: Robert A. Heinlein
+book-published: 1956
 in-language: en
 keywords: sci-fi, science fiction, mainframe
 tags:

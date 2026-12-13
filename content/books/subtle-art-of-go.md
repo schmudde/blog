@@ -10,6 +10,8 @@ location: Berlin, Germany
 date-created: 2021-08-29
 date-modified: 2021-11-26
 date-published: 2021-08-30
+book-author: Pierre Lusson, Georges Perec, Jacques Roubaud
+book-published: 1969
 in-language: en
 keywords: go, oulipo, perec, lusson, roubaud
 tags:

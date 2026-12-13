@@ -10,6 +10,8 @@ location: Turin, Italy
 date-created: 2021-11-15
 date-modified: 2021-11-17
 date-published: 2021-11-17
+book-author: John Eliot Gardiner
+book-published: 2013
 in-language: en
 keywords: bach, baroque, counterpoint, gardiner
 tags:

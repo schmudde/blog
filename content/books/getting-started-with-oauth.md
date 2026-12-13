@@ -10,6 +10,8 @@ location: Seattle, USA
 date-created: 2022-03-11
 date-modified: 2022-03-28
 date-published: 2022-03-25
+book-author: Ryan Boyd
+book-published: 2012
 in-language: en
 keywords: oauth
 tags:
