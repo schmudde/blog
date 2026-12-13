@@ -60,19 +60,19 @@
                           :itemprop "dateModified"}]))
 
 (defn syndication-links
-  "Icon links to copies of a post elsewhere, from the `syndication:` frontmatter list.
+  "\"Also posted on …\" line for copies of a post elsewhere, from the `syndication:` frontmatter list.
   A u-syndication link to https://news.indieweb.org/en lets the post be submitted to IndieNews."
   [urls]
   (when (seq urls)
-    [:div.tc.mt4
-     (for [url urls
-           :let [label (str "Also posted on "
-                            (if (re-find #"news\.indieweb\.org" url)
-                              "IndieNews"
-                              (.getHost (java.net.URI. url))))]]
-       [:a.u-syndication.link.dim.no-tufte-underline.mh2
-        {:href url :title label :aria-label label}
-        [:i.fas.fa-newspaper]])]))
+    [:p.f5.mt4
+     [:i.far.fa-newspaper.mr2]
+     "Also posted on "
+     (interpose ", "
+                (for [url urls]
+                  [:a.u-syndication {:href url}
+                   (if (re-find #"news\.indieweb\.org" url)
+                     "IndieNews"
+                     (.getHost (java.net.URI. url)))]))]))
 
 (defn article-template [post]
   (let [timeline (timeline/make-timeline-for-post (:permalink post))]
