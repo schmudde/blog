@@ -10,7 +10,7 @@
 (defn tags->links [tags]
   [:ul.list.dib.ma0.pa0 {:class "tags"}
    (map (fn [tag] [:li.dib.mr2.f5
-                   [:a.link.dim.no-tufte-underline {:href (str "/tags/" tag ".html")}
+                   [:a.link.dim.no-tufte-underline.p-category {:href (str "/tags/" tag ".html")}
                     (str "&nbsp;#" tag)]]) tags)])
 
 (defn list-posts [posts]
@@ -43,32 +43,61 @@
          (first (re-find matcher))
          (first (re-find matcher)))))
 
-(defn time-template [time]
-  [:time {:datetime time
+(defn time-template
+  "A <time> element. `mf2-class` is the microformats class: dt-published (default) or dt-updated."
+  ([time] (time-template time "dt-published"))
+  ([time mf2-class]
+  [:time {:class mf2-class
+          :datetime (when time (.format (java.text.SimpleDateFormat. "yyyy-MM-dd") time))
           :pubdate "pubdate"
-          :itemprop "datePublished"} (format-date time)])
+          :itemprop (if (= mf2-class "dt-updated") "dateModified" "datePublished")} (format-date time)]))
+
+(defn hidden-updated-template
+  "Hidden dt-updated / dateModified for a post, only when it was modified after it was published."
+  [{:keys [date-published date-modified]}]
+  (when (and date-published date-modified (.after date-modified date-published))
+    [:time.dt-updated.dn {:datetime (.format (java.text.SimpleDateFormat. "yyyy-MM-dd") date-modified)
+                          :itemprop "dateModified"}]))
+
+(defn syndication-links
+  "Icon links to copies of a post elsewhere, from the `syndication:` frontmatter list.
+  A u-syndication link to https://news.indieweb.org/en lets the post be submitted to IndieNews."
+  [urls]
+  (when (seq urls)
+    [:div.tc.mt4
+     (for [url urls
+           :let [label (str "Also posted on "
+                            (if (re-find #"news\.indieweb\.org" url)
+                              "IndieNews"
+                              (.getHost (java.net.URI. url))))]]
+       [:a.u-syndication.link.dim.no-tufte-underline.mh2
+        {:href url :title label :aria-label label}
+        [:i.fas.fa-newspaper]])]))
 
 (defn article-template [post]
   (let [timeline (timeline/make-timeline-for-post (:permalink post))]
-    [:article {:itemscope "itemscope" :itemtype "http://schema.org/BlogPosting"}
+    [:article.h-entry {:itemscope "itemscope" :itemtype "http://schema.org/BlogPosting"}
      [:meta {:itemprop "author" :content "David Schmudde"}]
+     [:a.p-author.h-card.dn {:href "https://schmud.de/"} "David Schmudde"]
      [:header
-      [:a {:href (:permalink post) :title (:title post)}
-       [:h1.btf-font {:itemprop "headline"} (:title post)]]
+      [:a.u-url {:href (:permalink post) :title (:title post)}
+       [:h1.btf-font.p-name {:itemprop "headline"} (:title post)]]
       (when (= (:type post) "post")
         [:div.btf-font
          [:i.mr2 {:class "fa fa-calendar"}] "&nbsp;"
          (time-template (:date-published post))
+         (hidden-updated-template post)
          [:span.ml4 [:i {:class "fa fa-tags"}] "&nbsp;"] (tags->links (:tags post))])]
-     [:section {:role "main" :itemprop "articleBody"}
+     [:section.e-content {:role "main" :itemprop "articleBody"}
       (:content post)
       (when timeline
         [:div.embedded-timeline
          [:h1 "Timeline"]
          [:p "Events from this post have been added to a " [:a {:href "/timeline.html" :title "The history of information"} "timeline"] " of significant events in the history of information."
           timeline]])]
+     (syndication-links (:syndication post))
      (when (= (:type post) "page") [:div [:span "Last Updated: "]
-                                  (time-template (:date-modified post))])]))
+                                  (time-template (:date-modified post) "dt-updated")])]))
 
 (defn article-template-abbreviated [post]
   [:article {:itemscope "itemscope" :itemtype "http://schema.org/BlogPosting"}
