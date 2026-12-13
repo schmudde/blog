@@ -1,6 +1,6 @@
 (ns site.core
   (:require [hiccup.page :as page]
-            [site.layout :refer [body-template]]
+            [site.layout :refer [body-template extract-image]]
             [site.timeline :as timeline]
             [ring.mock.request :as mock]))
 
@@ -49,7 +49,6 @@
   ([time mf2-class]
   [:time {:class mf2-class
           :datetime (when time (.format (java.text.SimpleDateFormat. "yyyy-MM-dd") time))
-          :pubdate "pubdate"
           :itemprop (if (= mf2-class "dt-updated") "dateModified" "datePublished")} (format-date time)]))
 
 (defn hidden-updated-template
@@ -74,11 +73,32 @@
                      "IndieNews"
                      (.getHost (java.net.URI. url)))]))]))
 
+(def site-url "https://schmud.de/")
+
+(defn schema-dot-org-metadata
+ "schema.org. Note: the author link doubles as the post's microformats p-author h-card."
+  [{:keys [canonical-url description keywords in-language content]}]
+  (list
+   [:span.dn {:itemprop "author" :itemscope "itemscope" :itemtype "https://schema.org/Person"}
+    [:a.p-author.h-card {:href site-url :itemprop "url"}
+     [:span {:itemprop "name"} "David Schmudde"]]]
+   [:span {:itemprop "publisher" :itemscope "itemscope" :itemtype "https://schema.org/Organization"}
+    [:meta {:itemprop "name" :content "Beyond the Frame"}]
+    [:link {:itemprop "url" :href site-url}]
+    [:link {:itemprop "logo" :href (str site-url "img/btf-logo.svg")}]]
+   (when canonical-url
+     (list [:link {:itemprop "url" :href canonical-url}]
+           [:link {:itemprop "mainEntityOfPage" :href canonical-url}]))
+   (when-let [img (extract-image content)]
+     [:link {:itemprop "image" :href (str site-url (subs img 1))}]) ; img starts with "/"
+   (when description [:meta {:itemprop "description" :content description}])
+   (when keywords [:meta {:itemprop "keywords" :content keywords}])
+   (when in-language [:meta {:itemprop "inLanguage" :content in-language}])))
+
 (defn article-template [post]
   (let [timeline (timeline/make-timeline-for-post (:permalink post))]
     [:article.h-entry {:itemscope "itemscope" :itemtype "http://schema.org/BlogPosting"}
-     [:meta {:itemprop "author" :content "David Schmudde"}]
-     [:a.p-author.h-card.dn {:href "https://schmud.de/"} "David Schmudde"]
+     (schema-dot-org-metadata post)
      [:header
       [:a.u-url {:href (:permalink post) :title (:title post)}
        [:h1.btf-font.p-name {:itemprop "headline"} (:title post)]]
