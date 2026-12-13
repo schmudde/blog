@@ -14,7 +14,7 @@ book-author: Samantha Harvey
 book-published: 2020-01-09
 book-isbn: 9780802148827
 in-language: en
-keywords: samanthaHarvey insomnia memoir buddhism
+keywords: samanthaHarvey, insomnia, memoir, buddhism
 tags:
  - review
  - suchness
