@@ -22,7 +22,7 @@
 (defn make-snippet
   "The first figure and first three paragraphs of a rendered post, for abbreviated listings."
   [content]
-  (let [matcher (re-matcher #"<p>(.*?)</p>" content)
+  (let [matcher (re-matcher #"(?s)<p>(.*?)</p>" content)
         fig-matcher (re-matcher #"(?s)<figure(.*?)</figure>" content)]
     (str (first (re-find fig-matcher))
          (first (re-find matcher))
