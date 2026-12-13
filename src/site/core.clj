@@ -3,10 +3,8 @@
             [hiccup.page :as page]
             [site.layout :refer [body-template extract-image]]
             [site.timeline :as timeline]
+            [site.utils :refer [format-date iso-date make-snippet]]
             [ring.mock.request :as mock]))
-
-(defn format-date [date]
-  (when date (.format (java.text.SimpleDateFormat. "MMMM dd, yyyy") date)))
 
 (defn tags->links [tags]
   [:ul.list.dib.ma0.pa0 {:class "tags"}
@@ -20,7 +18,7 @@
      [:li
       [:a {:href (:permalink post)} (:title post)]
       "&nbsp;"
-      [:time.f5 {:datetime (:date-published post)}
+      [:time.f5 {:datetime (iso-date (:date-published post))}
        (format-date (:date-published post))]])])
 
 (defn list-posts-with-metadata [posts]
@@ -30,33 +28,32 @@
       [:strong [:a {:href (:permalink post)} (:title post)]]
       [:div.pl2
        [:span.f5 [:i.fa.fa-calendar.mr2]
-        [:time {:datetime (:date-published post)}
+        [:time {:datetime (iso-date (:date-published post))}
          (format-date (:date-published post))]]
        "&nbsp;"
        [:span.f5 "&nbsp;" [:i.fa.fa-tags.mr2] (tags->links (:tags post))]]
       [:div.pl2.db.lh-copy.measure (:description post)]])])
-
-(defn make-snippet [content]
-  (let [matcher (re-matcher #"<p>(.*?)</p>" content)
-        fig-matcher (re-matcher #"(?s)<figure(.*?)</figure>" content)]
-    (str (first (re-find fig-matcher))
-         (first (re-find matcher))
-         (first (re-find matcher))
-         (first (re-find matcher)))))
 
 (defn time-template
   "A <time> element. `mf2-class` is the microformats class: dt-published (default) or dt-updated."
   ([time] (time-template time "dt-published"))
   ([time mf2-class]
   [:time {:class mf2-class
-          :datetime (when time (.format (java.text.SimpleDateFormat. "yyyy-MM-dd") time))
+          :datetime (iso-date time)
           :itemprop (if (= mf2-class "dt-updated") "dateModified" "datePublished")} (format-date time)]))
+
+(defn hidden-published-template
+  "Hidden dt-published / datePublished, for pages that don't show their publish date."
+  [{:keys [date-published]}]
+  (when date-published
+    [:time.dt-published.dn {:datetime (iso-date date-published)
+                            :itemprop "datePublished"}]))
 
 (defn hidden-updated-template
   "Hidden dt-updated / dateModified for a post, only when it was modified after it was published."
   [{:keys [date-published date-modified]}]
   (when (and date-published date-modified (.after date-modified date-published))
-    [:time.dt-updated.dn {:datetime (.format (java.text.SimpleDateFormat. "yyyy-MM-dd") date-modified)
+    [:time.dt-updated.dn {:datetime (iso-date date-modified)
                           :itemprop "dateModified"}]))
 
 (defn syndication-links
@@ -96,13 +93,6 @@
    (when keywords [:meta {:itemprop "keywords" :content keywords}])
    (when in-language [:meta {:itemprop "inLanguage" :content in-language}])))
 
-(defn- schema-date
-  "Frontmatter dates arrive as java.util.Date (2022-05-07) or a number (1953)."
-  [d]
-  (if (instance? java.util.Date d)
-    (.format (java.text.SimpleDateFormat. "yyyy-MM-dd") d)
-    (str d)))
-
 (defn schema-dot-org-book-metadata
   "schema.org itemReviewed Book for a book review, from its book-* frontmatter."
   [{:keys [title book-author book-published book-isbn]}]
@@ -112,7 +102,7 @@
      [:span {:itemprop "author" :itemscope "itemscope" :itemtype "https://schema.org/Person"}
       [:meta {:itemprop "name" :content author}]])
    (when book-published
-     [:meta {:itemprop "datePublished" :content (schema-date book-published)}])
+     [:meta {:itemprop "datePublished" :content (iso-date book-published)}])
    (when-not (clojure.string/blank? (str book-isbn))
      [:meta {:itemprop "isbn" :content (str book-isbn)}])])
 
@@ -133,7 +123,12 @@
          [:i.mr2 {:class "fa fa-calendar"}] "&nbsp;"
          (time-template (:date-published post))
          (hidden-updated-template post)
-         [:span.ml4 [:i {:class "fa fa-tags"}] "&nbsp;"] (tags->links (:tags post))])]
+         [:span.ml4 [:i {:class "fa fa-tags"}] "&nbsp;"] (tags->links (:tags post))])
+      ;; Book reviews and static pages show no date line, so their dates are hidden markup.
+      ;; Static pages already show "Last Updated" (dt-updated) at the bottom.
+      (when-not (= (:type post) "post")
+        (list (hidden-published-template post)
+              (when-not (= (:type post) "page") (hidden-updated-template post))))]
      [:section.e-content {:role "main" :itemprop (if review? "reviewBody" "articleBody")}
       (:content post)
       (when timeline

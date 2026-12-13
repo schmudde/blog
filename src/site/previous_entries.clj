@@ -1,7 +1,8 @@
 (ns site.previous-entries
   (:require [hiccup.page :refer [html5]]
             [site.layout :refer [body-template]]
-            [site.core :refer [list-posts format-date tags->links]]))
+            [site.core :refer [list-posts tags->links]]
+            [site.utils :refer [format-date iso-date]]))
 
 (defn list-posts-temp [posts]
   [:ul.list.pl0
@@ -10,7 +11,7 @@
       [:strong [:a {:href (:permalink post)} (:title post)]]
       [:div.pl2
        [:span.f5 [:i.fa.fa-calendar.mr2]
-        [:time {:datetime (:date-published post)}
+        [:time {:datetime (iso-date (:date-published post))}
          (format-date (:date-published post))]]
        "&nbsp;"
        [:span.f5 "&nbsp;" [:i.fa.fa-tags.mr2] (tags->links (:tags post))]]
