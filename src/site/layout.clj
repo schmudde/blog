@@ -12,7 +12,7 @@
 (defn head-template [{:keys [site-title base-url author] :as global-meta}
                      {:keys [title canonical-url content] :as page-meta}]
   [:head
-   [:title site-title (when title (str " | " title))]
+   [:title (if title (str title " | " site-title) site-title)]
    [:meta {:charset "utf-8"}]
    [:meta {:http-equiv "Content-Type" :content "text/html"}]
    [:link {:rel "icon" :href "/favicon.ico" :type "image/x-icon"}]
@@ -27,14 +27,14 @@
    (when canonical-url
      [:link {:rel "canonical" :href canonical-url}])
    [:meta {:property "og:title" :content (or title site-title)}]
-   [:meta {:property "og:author" :content author}]
    [:meta {:property "og:image" :content (if-let [img-url (extract-image content)]
                                              (str base-url (subs img-url 1)) ; img-url starts with "/"
                                            (str base-url "img/btf-logo.svg"))}]
    [:meta {:property "og:description" :content (or (:description page-meta) (:description global-meta))}]
    (cond ; a page can set its own type; otherwise a post title means article
      (:og-type page-meta) [:meta {:property "og:type" :content (:og-type page-meta)}]
-     title [:meta {:property "og:type":content "article"}]
+     title (list [:meta {:property "og:type":content "article"}]
+                 [:meta {:property "article:author" :content base-url}])
      :else [:meta {:property "og:type":content "website"}])
    [:meta {:name "ahrefs-site-verification" :content "9f4e0e681ebce19d5f7a4a7ddbab899c9fbc893c04144bd69fc950c3ad555dd2"}]
    [:link {:rel "stylesheet" :href "/css/tachyons.min.css"}]
@@ -85,11 +85,13 @@
    ])
 
 
+(def avatar-url "https://s.gravatar.com/avatar/4c272d7a0e4b25c5126a93372d8403b6?s=80")
+
 (defn footer-template []
   [:div {:class "h-card"}
    [:article.mw5.center.bg-white.br3.pa3.pa4-ns.mv3.ba.b--black-10
     [:div.tc
-     [:img.br-100.h4.w4.dib.ba.b--black-05.pa2 {:class "u-photo" :title "avatar" :src "https://s.gravatar.com/avatar/4c272d7a0e4b25c5126a93372d8403b6?s=80"}]
+     [:img.br-100.h4.w4.dib.ba.b--black-05.pa2 {:class "u-photo" :title "avatar" :src avatar-url}]
      [:h1.f3.mb2 [:span {:class "p-name"} "David Schmudde"]]
      [:h2.f5.fw4.gray.mt0 [:span {:class "p-org"} "Beyond the Frame"]]
      [:div
@@ -131,8 +133,7 @@
 
       [:a.link.no-tufte-underline {:href "/"} ;; inherits row on ns
        [:span.flex.items-center.ph4-ns
-        [:div.flex.flex-column-ns.flex-row {:itemprop "publisher" :itemscope "itemscope" :itemtype "https://schema.org/Organization"}
-         [:meta {:itemprop "name" :content "Beyond the Frame"}]
+        [:div.flex.flex-column-ns.flex-row
          [:span.f1-ns.f2.tr.btf-font "Beyond"]
          [:span.f1-ns.f2.tr.btf-font "&nbsp;the Frame"]]
         [:img.logo.v-mid.pl4.w4-ns.h4-ns.dn.db-ns {:src "/img/btf-logo.svg"}]]]]]]])

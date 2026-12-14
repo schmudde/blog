@@ -1,16 +1,16 @@
 (ns site.core
   (:require [clojure.string]
             [hiccup.page :as page]
-            [site.layout :refer [body-template extract-image]]
+            [site.layout :refer [body-template extract-image avatar-url]]
             [site.timeline :as timeline]
-            [site.utils :refer [format-date iso-date make-snippet]]
+            [site.utils :refer [format-date iso-date make-snippet same-as]]
             [ring.mock.request :as mock]))
 
 (defn tags->links [tags]
   [:ul.list.dib.ma0.pa0 {:class "tags"}
    (map (fn [tag] [:li.dib.mr2.f5
-                   [:a.link.dim.no-tufte-underline.p-category {:href (str "/tags/" tag ".html")}
-                    (str "&nbsp;#" tag)]]) tags)])
+                   [:a.link.dim.no-tufte-underline {:href (str "/tags/" tag ".html")}
+                    "&nbsp;#" [:span.p-category tag]]]) tags)])
 
 (defn list-posts [posts]
   [:ul.list
@@ -74,12 +74,16 @@
 (def site-url "https://schmud.de/")
 
 (defn schema-dot-org-metadata
- "schema.org. Note: the author link doubles as the post's microformats p-author h-card."
-  [{:keys [canonical-url description keywords in-language content]}]
+ "schema.org. Note: the author link doubles as the post's microformats p-author h-card.
+  On a ProfilePage the author is also the page's mainEntity."
+  [{:keys [canonical-url description keywords in-language content schema-type]}]
   (list
-   [:span.dn {:itemprop "author" :itemscope "itemscope" :itemtype "https://schema.org/Person"}
+   [:span.dn {:itemprop (if (= schema-type "ProfilePage") "author mainEntity" "author")
+              :itemscope "itemscope" :itemtype "https://schema.org/Person"}
     [:a.p-author.h-card {:href site-url :itemprop "url"}
-     [:span {:itemprop "name"} "David Schmudde"]]]
+     [:img.u-photo {:src avatar-url :alt "" :itemprop "image"}]
+     [:span.p-name {:itemprop "name"} "David Schmudde"]]
+    (for [url same-as] [:link {:itemprop "sameAs" :href url}])]
    [:span {:itemprop "publisher" :itemscope "itemscope" :itemtype "https://schema.org/Organization"}
     [:meta {:itemprop "name" :content "Beyond the Frame"}]
     [:link {:itemprop "url" :href site-url}]
@@ -110,9 +114,13 @@
   (let [timeline (timeline/make-timeline-for-post (:permalink post))
         ;; Only pages with `book-author` frontmatter get schema.org Review/Book markup.
         ;; Book pages without it (e.g. the "Taste of" or books w/o) stay BlogPosting.
-        review? (some? (:book-author post))]
+        review? (some? (:book-author post))
+        ;; `schema-type: ProfilePage` in frontmatter marks a page about me (the About page).
+        profile? (= (:schema-type post) "ProfilePage")]
     [:article.h-entry {:itemscope "itemscope"
-                       :itemtype (if review? "http://schema.org/Review" "http://schema.org/BlogPosting")}
+                       :itemtype (cond review? "http://schema.org/Review"
+                                       profile? "https://schema.org/ProfilePage"
+                                       :else "http://schema.org/BlogPosting")}
      (schema-dot-org-metadata post)
      (when review? (schema-dot-org-book-metadata post))
      [:header
@@ -129,7 +137,9 @@
       (when-not (= (:type post) "post")
         (list (hidden-published-template post)
               (when-not (= (:type post) "page") (hidden-updated-template post))))]
-     [:section.e-content {:role "main" :itemprop (if review? "reviewBody" "articleBody")}
+     [:section.e-content {:role "main" :itemprop (cond review? "reviewBody"
+                                                       profile? "text"
+                                                       :else "articleBody")}
       (:content post)
       (when timeline
         [:div.embedded-timeline

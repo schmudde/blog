@@ -11,6 +11,7 @@ date-created: 2020-04-16
 date-modified: 2026-05-02
 date-published: 2020-04-23
 in-language: en
+schema-type: ProfilePage
 canonical-url: http://schmud.de
 uuid:
 ---
