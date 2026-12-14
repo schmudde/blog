@@ -150,18 +150,20 @@
      (when (= (:type post) "page") [:div [:span "Last Updated: "]
                                   (time-template (:date-modified post) "dt-updated")])]))
 
-(defn article-template-abbreviated [post]
-  [:article {:itemscope "itemscope" :itemtype "http://schema.org/BlogPosting"}
-   [:meta {:itemprop "author" :content "David Schmudde"}]
+(defn article-template-abbreviated
+  "A teaser for the programs index. No schema.org or microformats markup: it's a preview,
+  and the full post carries the metadata."
+  [post]
+  [:article
    [:header
     [:a {:href (:permalink post) :title (:title post)}
-     [:h1.btf-font {:itemprop "headline"} (:title post)]]
+     [:h1.btf-font (:title post)]]
     (when (= (:type post) "post")
       [:div
        [:i.mr2 {:class "fa fa-calendar"}] "&nbsp;"
-       (time-template (:date-published post))
+       [:time {:datetime (iso-date (:date-published post))} (format-date (:date-published post))]
        [:span.ml4 [:i {:class "fa fa-tags"}] "&nbsp;"] (tags->links (:tags post))])]
-   [:section {:role "main" :itemprop "articleBody"}
+   [:section {:role "main"}
     (make-snippet (:content post))
     [:p "..."]
     [:p "Read the complete post, " [:a {:href (:permalink post) :title (:title post)} [:i (:title post)]] " &rarr;"]]])
