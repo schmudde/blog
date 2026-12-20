@@ -97,7 +97,7 @@
       [:li "All " [:a {:href "/feed.rss"} "essays"] " on Beyond the Frame"]
       [:li "All " [:a {:href "/btf-clojure-feed.rss"} "Clojure posts"] " on Beyond the Frame"]]]
     [:li [:i {:class "fab fa-mastodon"}] " "
-     [:a {:href "https://mastodon.social/@schmudde"} "Mastodon"]]
+     [:a {:href "https://merveilles.town/@schmudde"} "Mastodon"]]
     [:li [:i {:class "fab fa-twitter"}] " "
      [:a {:href "https://x.com/dschmudde"} "Xwitter"]]]])
 

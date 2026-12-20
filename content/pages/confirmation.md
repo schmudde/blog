@@ -25,8 +25,8 @@ Thanks for reading *Beyond the Frame*. Please do peruse some of the most popular
 And follow along here:
 
 - <i class="fas fa-rss"></i> <a href="/feed.rss">RSS</a>
-- <i class="fab fa-mastodon"></i> [Mastodon](https://mastodon.social/@schmudde)
-- <i class="fab fa-twitter"></i> [Twitter](https://twitter.com/dschmudde)
+- <i class="fab fa-mastodon"></i> [Mastodon](https://merveilles.town/@schmudde)
+- <i class="fab fa-twitter"></i> [Twitter](https://x.com/dschmudde)
 
 <br />
 

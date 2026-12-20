@@ -33,7 +33,7 @@ So where did the signature cowboy hats and spurred boots of "[America's Favorite
 
 In spite of this reality, fans expect that their country and hip hop performers are somehow authentic.
 
-Authenticity has at least two meanings: the first is a technical definition where one must <em>authenticate</em> to prove your identity to a website and the second is a social meaning where your identity seems <em>authentic</em> to others. But this is a slippery basis of trust and prone to subversion. Even worse, our [identities change over time](posts/2021-04-22-id-through-time.html).
+Authenticity has at least two meanings: the first is a technical definition where one must <em>authenticate</em> to prove your identity to a website and the second is a social meaning where your identity seems <em>authentic</em> to others. But this is a slippery basis of trust and prone to subversion. Even worse, our [identities change over time](/posts/2021-04-22-id-through-time.html).
 
 The interview with <em>Ruined by the Internet?</em> covers this ground and much more. I even give a few concrete answers about what to do as online life becomes increasingly difficult to navigate. As I say in the sample below - the internet is an unimaginably big place; there is a lot of opportunity out there if you don't like what you see.
 

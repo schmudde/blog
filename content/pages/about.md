@@ -27,7 +27,7 @@ I was born in Peoria, Illinois[^peoria] and currently live in Turin, Italy.[^tur
 
 I spent the majority of my life working as an artist, a college professor, and a software engineer. My curiosity drives my research, which focuses on the structure and transmission of information, the social impact of technology, digital art, and the nature of computation.
 
-The internet was built to connect people. If what you see on *Beyond the Frame* resonates, please consider my [open invitation to connect](/posts/2020-04-23-open-invite.html) via <i class="fas fa-envelope"></i>  [eMail](mailto:&#100;&#064;&#115;&#099;&#104;&#109;&#117;&#100;&#046;&#100;&#101;). You can also find me on <i class="fab fa-mastodon"></i> [Mastodon](https://mastodon.social/@schmudde) or <i class="fab fa-twitter"></i> [Twitter](https://twitter.com/dschmudde).
+The internet was built to connect people. If what you see on *Beyond the Frame* resonates, please consider my [open invitation to connect](/posts/2020-04-23-open-invite.html) via <i class="fas fa-envelope"></i>  [eMail](mailto:&#100;&#064;&#115;&#099;&#104;&#109;&#117;&#100;&#046;&#100;&#101;). You can also find me on <i class="fab fa-mastodon"></i> [Mastodon](https://merveilles.town/@schmudde) or <i class="fab fa-twitter"></i> [Twitter](https://x.com/dschmudde).
 
 ## This Website
 
@@ -106,7 +106,7 @@ I live in [Emacs](https://www.gnu.org/software/emacs/) and [Weechat](https://wee
 
 **eMail**: [Runbox](https://runbox.com) is based in Norway, a country that provides strong privacy regulations. The service is [powered by hydroelectricity](https://runbox.com/why-runbox/sustainable-services/runbox-is-double-carbon-negative/) and endorsed on [Ethical Consumer](https://www.ethicalconsumer.org/).
 
-**Messaging**: Weechat gets me to Slack, IRC, Google Chat, [Twitter](https://twitter.com/dschmudde), and [Mastodon](https://mastodon.social/@schmudde). So that's where I spend most of my time. On mobile I prefer Signal, but can also be found on iMessage and Whatsapp.[^social]
+**Messaging**: Weechat gets me to Slack, IRC, Google Chat, [Twitter](https://x.com/dschmudde), and [Mastodon](https://merveilles.town/@schmudde). So that's where I spend most of my time. On mobile I prefer Signal, but can also be found on iMessage and Whatsapp.[^social]
 
 [^social]: Large proprietary services running on closed protocols introduce a number of concerns. My current response is to limit their use and encourage others to move to better solutions.
 

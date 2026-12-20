@@ -5,7 +5,7 @@
 (def same-as
   "Profiles that are also David Schmudde, for schema.org sameAs. Wikidata Q124632605 links back to schmud.de."
   ["https://www.wikidata.org/wiki/Q124632605"
-   "https://mastodon.social/@schmudde"
+   "https://merveilles.town/@schmudde"
    "https://github.com/schmudde"])
 
 ;; Dates

@@ -71,7 +71,7 @@ This tension is most apparent in Licklider's writing on community. Building a he
 
 ---
 
-*Update March, 19, 2024*: Joe Hallenbeck of *Joe's Digital Garden* made a couple notes about this post and "[Truth Storms the Capitol](posts/2021-01-07-truth-storms-the-capitol.html)" in
+*Update March, 19, 2024*: Joe Hallenbeck of *Joe's Digital Garden* made a couple notes about this post and "[Truth Storms the Capitol](/posts/2021-01-07-truth-storms-the-capitol.html)" in
 "[Small Web](https://garden.joehallenbeck.com/container/small-web/)" and "[Disinformation Theory](https://garden.joehallenbeck.com/container/disinformation-theory/)."
 
 First off, Hallenbeck highlights an important tendency to shade both narrowcasting and broadcasting in a negative light:

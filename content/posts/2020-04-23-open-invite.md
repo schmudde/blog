@@ -22,7 +22,7 @@ tags:
 
 [^veit] I spend a lot of time making things. I dig deeply into projects and spend hours hacking away - perhaps to a fault.[^open-door] But talking about new approaches, ideas, and idle thoughts is just as important.
 
-<i class="fa fa-envelope-o"></i> If something on this site resonates as a shared interest, please send me an [eMail](mailto:&#100;&#064;&#115;&#099;&#104;&#109;&#117;&#100;&#046;&#100;&#101;) or find me on [Mastodon](https://mastodon.social/@schmudde) or [Twitter](https://twitter.com/dschmudde).
+<i class="fa fa-envelope-o"></i> If something on this site resonates as a shared interest, please send me an [eMail](mailto:&#100;&#064;&#115;&#099;&#104;&#109;&#117;&#100;&#046;&#100;&#101;) or find me on [Mastodon](https://merveilles.town/@schmudde) or [Twitter](https://x.com/dschmudde).
 
 <i class="fa fa-map-o"></i> You may also find me in one of my favorite cities: Berlin, Germany; Turin, Italy; New York City, USA; Chicago &amp; Peoria, USA. We can meetup for a coffee, drink, or a snack. I've been meeting online folks [IRL](https://idioms.thefreedictionary.com/IRL) since the halcyon days of dial-up BBSes.[^bbs]
 

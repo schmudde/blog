@@ -109,7 +109,7 @@ Any collective effort ebbs and flows like waves in the ocean; the Labor Temple i
 
 ## DIWO
 
-Some may think the monument and the movement is antiquated in the internet age. After all, the internet was conceived, in part, as a tool to collaborate in a information society. But what we ended up building was [a shopping mall](posts/2022-12-05-different-internet.html) with algorithmic intermediaries explicitly designed to meet so-called "Key Performance Indicators" (KPIs) to maximize shareholder value.[^groupon]
+Some may think the monument and the movement is antiquated in the internet age. After all, the internet was conceived, in part, as a tool to collaborate in a information society. But what we ended up building was [a shopping mall](/posts/2022-12-05-different-internet.html) with algorithmic intermediaries explicitly designed to meet so-called "Key Performance Indicators" (KPIs) to maximize shareholder value.[^groupon]
 
 [^groupon]: ![](/img/2025-07-15-engineering-end-of-work/andrew-mason-forbes-august-2010.jpg)I watched first-hand how a Chicago collective action startup called "The Point" pivoted to a coupon site called "Groupon," to become [the fastest growing business in history](https://www.forbes.com/forbes/2010/0830/entrepreneurs-groupon-facebook-twitter-next-web-phenom.html). It is just one example of a pivot from the town square to the shopping mall.<br/><small>Image: Groupon CEO Andrew Mason on the cover of Forbes&nbsp;(<span property="license"><a class="link no-tufte-underline" href="https://www.forbes.com" rel="license"><i class="far fa-copyright"></i>&nbsp;</a>Forbes Magazine</span>)</small>
 
