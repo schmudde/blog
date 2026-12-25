@@ -10,7 +10,12 @@
                  [time-literals "0.1.4"]
                  [ring/ring-mock "0.4.0"]
                  [cljc.java-time "0.1.11"]
-                 [org.jsoup/jsoup "1.17.2"]]) ;; link cards (src/site/link_card.clj)
+                 [org.jsoup/jsoup "1.17.2"] ;; link cards (src/site/link_card.clj)
+                 [org.clojure/data.json "2.5.0"]]) ;; webmention.io API (src/site/elsewhere.clj)
+
+;; Frontmatter dates are parsed as midnight UTC. Format them in UTC too, or a
+;; build in a timezone behind UTC (e.g. US Central) shows every date a day early.
+(java.util.TimeZone/setDefault (java.util.TimeZone/getTimeZone "UTC"))
 
 (require '[io.perun :as perun]
          '[io.perun.meta :as pm]
@@ -87,6 +92,23 @@
                        "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
                        (apply str (map url-entry pages))
                        "</urlset>\n"))
+        (-> fileset (add-resource tmp) commit!)))))
+
+(deftask elsewhere-notes
+  "Writes public/elsewhere/<id>.html for each sent note in src/site/elsewhere.edn,
+  the permalink to send webmentions from. /elsewhere/ itself is a perun/static page."
+  []
+  (require 'site.elsewhere)
+  (let [tmp (tmp-dir!)
+        read-data (resolve 'site.elsewhere/read-data)
+        render-note (resolve 'site.elsewhere/render-note)]
+    (with-pre-wrap fileset
+      (empty-dir! tmp)
+      (let [global-meta (pm/get-global-meta fileset)]
+        (doseq [{:keys [id] :as entry} (:sent (read-data))]
+          (let [out (clojure.java.io/file tmp "public" "elsewhere" (str id ".html"))]
+            (clojure.java.io/make-parents out)
+            (spit out (render-note global-meta entry))))
         (-> fileset (add-resource tmp) commit!)))))
 
 (deftask link-cards
@@ -184,6 +206,10 @@
         (perun/static :renderer 'site.timeline/render
                       :page "timeline.html"
                       :meta {:type "page"})
+        (perun/static :renderer 'site.elsewhere/render
+                      :page "elsewhere/index.html"
+                      :meta {:type "page"})
+        (elsewhere-notes)
         (perun/collection :renderer 'site.previous-entries/render
                           :page "previous-entries.html"
                           :filterer (apply every-pred [(some-fn book? post? program?) published?]))

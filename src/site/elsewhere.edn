@@ -1,0 +1,20 @@
+;;   After deploying a new entry, send it from https://indiewebify.me/send-webmentions/
+;;   with that page as the source, NOT https://schmud.de/elsewhere/
+{:profiles [{:name "Mastodon" :handle "@schmudde@merveilles.town" :url "https://merveilles.town/@schmudde" :icon "fab fa-mastodon"}
+            {:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :icon "fab fa-twitter"}
+            {:name "GitHub" :handle "schmudde" :url "https://github.com/schmudde" :icon "fab fa-github"}
+            {:name "Wikidata" :handle "Q124632605" :url "https://www.wikidata.org/wiki/Q124632605" :icon "fab fa-wikipedia-w"}
+            {:name "RSS" :handle "Beyond the Frame feed" :url "https://schmud.de/feed.rss" :icon "fas fa-rss" :rel nil}]
+
+ :sent [{:id "2026-12-24-cherfas"
+         :date "2026-12-24"
+         :target "https://jeremycherfas.net/blog/backing-out-of-microblog"
+         :target-title "Backing out of micro.blog"
+         :target-author "Jeremy Cherfas"
+         :note "I'm a bit unclear on what you think about the database component of idno. If you're on a static site, it definitely seems antithetical to the ideal."}
+        {:id "2026-12-24-durnell"
+         :date "2026-12-24"
+         :target "https://tracydurnell.com/2026/05/30/imagining-human-oriented-online-posts/"
+         :target-title "Imagining human-oriented online posts"
+         :target-author "Tracy Durnell"
+         :note "Assuming the best of the internet is human to human connection, I love this style of proactive thinking. What can we do to encourage this future? Gift exchange? Ask for a cat picture upon arrival? Weighted out-of-band communication? Media that is specifically human-oriented? Plenty of non-human examples of love but perhaps fewer non-human examples of religion."}]}

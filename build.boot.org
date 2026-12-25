@@ -113,7 +113,8 @@ https://github.com/edwardtufte/tufte-css/commit/957e9c6dc3646ab1847ebe41fdb853e5
                    [deraen/boot-livereload "0.2.1"]
                    [time-literals "0.1.4"]
                    [ring/ring-mock "0.4.0"]
-                   [cljc.java-time "0.1.11"]])
+                   [cljc.java-time "0.1.11"]
+                   [org.clojure/data.json "2.5.0"]]) ;; webmention.io API (src/site/elsewhere.clj)
 #+END_SRC
 
 A few quick notes on the configuration.
@@ -127,6 +128,10 @@ TODO:
 - The two ~time~ requirements?
 
 #+BEGIN_SRC clojure :tangle yes :tangle build.boot
+;; Frontmatter dates are parsed as midnight UTC. Format them in UTC too, or a
+;; build in a timezone behind UTC (e.g. US Central) shows every date a day early.
+(java.util.TimeZone/setDefault (java.util.TimeZone/getTimeZone "UTC"))
+
 (require '[io.perun :as perun]
          '[pandeiro.boot-http :refer [serve]]
          '[deraen.boot-livereload :refer [livereload]])
@@ -187,6 +192,23 @@ This is the build task that builds the static site.
 TODO: why do all ~css/~ dirs update every time I render, but not the ~*.css~ files
 
 #+BEGIN_SRC clojure :tangle yes :tangle build.boot
+(deftask elsewhere-notes
+  "Writes public/elsewhere/<id>.html for each sent note in src/site/elsewhere.edn,
+  the permalink to send webmentions from. /elsewhere/ itself is a perun/static page."
+  []
+  (require 'site.elsewhere)
+  (let [tmp (tmp-dir!)
+        read-data (resolve 'site.elsewhere/read-data)
+        render-note (resolve 'site.elsewhere/render-note)]
+    (with-pre-wrap fileset
+      (empty-dir! tmp)
+      (let [global-meta (pm/get-global-meta fileset)]
+        (doseq [{:keys [id] :as entry} (:sent (read-data))]
+          (let [out (clojure.java.io/file tmp "public" "elsewhere" (str id ".html"))]
+            (clojure.java.io/make-parents out)
+            (spit out (render-note global-meta entry))))
+        (-> fileset (add-resource tmp) commit!)))))
+
   (deftask build []
     (comp (perun/global-metadata :filename "site.base.edn")
           (perun/pandoc :cmd-opts ["--from" "markdown" "--to" "html5" "--lua-filter" "filters/pandoc-sidenote.lua"])
@@ -220,6 +242,10 @@ TODO: why do all ~css/~ dirs update every time I render, but not the ~*.css~ fil
           (perun/static :renderer 'site.timeline/render
                         :page "timeline.html"
                         :meta {:type "page"})
+          (perun/static :renderer 'site.elsewhere/render
+                        :page "elsewhere/index.html"
+                        :meta {:type "page"})
+          (elsewhere-notes)
           (perun/collection :renderer 'site.previous-entries/render
                             :page "previous-entries.html"
                             :filterer (apply every-pred [(some-fn book? post? program?) published?]))
