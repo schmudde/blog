@@ -1,10 +1,20 @@
 ;;   After deploying a new entry, send it from https://indiewebify.me/send-webmentions/
 ;;   with that page as the source, NOT https://schmud.de/elsewhere/
-{:profiles [{:name "Mastodon" :handle "@schmudde@merveilles.town" :url "https://merveilles.town/@schmudde" :icon "fab fa-mastodon"}
-            {:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :icon "fab fa-twitter"}
-            {:name "GitHub" :handle "schmudde" :url "https://github.com/schmudde" :icon "fab fa-github"}
-            {:name "Wikidata" :handle "Q124632605" :url "https://www.wikidata.org/wiki/Q124632605" :icon "fab fa-wikipedia-w"}
-            {:name "RSS" :handle "Beyond the Frame feed" :url "https://schmud.de/feed.rss" :icon "fas fa-rss" :rel nil}]
+{:profiles [{:group "Social"
+             :links [{:name "Mastodon" :handle "@schmudde@merveilles.town" :url "https://merveilles.town/@schmudde" :icon "fab fa-mastodon"}]}
+            {:group "Code"
+             :links [{:name "GitHub" :handle "schmudde" :url "https://github.com/schmudde" :icon "fab fa-github"}
+                     {:name "Codeberg" :handle "schmudde" :url "https://codeberg.org/schmudde" :icon "fas fa-code-branch"}]}
+            {:group "Reference"
+             :links [{:name "Wikidata" :handle "Q124632605" :url "https://www.wikidata.org/wiki/Q124632605" :icon "fab fa-wikipedia-w"}]}
+            {:group "Subscribe"
+             :links [{:name "RSS" :handle "Beyond the Frame" :url "https://schmud.de/feed.rss" :icon "fas fa-rss" :rel nil}
+                     {:name "RSS" :handle "Clojure posts" :url "https://schmud.de/btf-clojure-feed.rss" :icon "fas fa-rss" :rel nil}
+                     {:name "email" :handle "the newsletter" :url "/pages/feeds.html" :icon "fas fa-envelope-open-text" :rel nil}]}
+            {:group "Contact"
+             :links [{:name "email" :handle "d@schmud.de" :url "mailto:d@schmud.de" :icon "fas fa-envelope"}]}
+            {:group "Inactive Accounts"
+             :links [{:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :icon "fab fa-twitter"}]}]
 
  :sent [{:id "2026-12-24-cherfas"
          :date "2026-12-24"

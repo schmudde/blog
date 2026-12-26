@@ -11,9 +11,30 @@
 ;; Dates
 
 (defn format-date
-  "Human-readable date, e.g. November 02, 2026."
+  "Human-readable date, e.g. November 02, 2026. Takes a java.util.Date (frontmatter)
+  or a java.time date (parse-date-string, parse-rfc1123)."
   [date]
-  (when date (.format (java.text.SimpleDateFormat. "MMMM dd, yyyy") date)))
+  (cond
+    (nil? date) nil
+    (instance? java.util.Date date) (.format (java.text.SimpleDateFormat. "MMMM dd, yyyy") date)
+    :else (.format (java.time.format.DateTimeFormatter/ofPattern "MMMM dd, yyyy") date)))
+
+(defn parse-date-string
+  "A java.time date from an ISO timestamp (2026-11-03T17:53:23Z, as webmention.io
+  sends) or a plain yyyy-MM-dd (as in src/site/elsewhere.edn), or nil."
+  [s]
+  (when (string? s)
+    (try (java.time.OffsetDateTime/parse s)
+         (catch Exception _
+           (try (.atStartOfDay (java.time.LocalDate/parse s))
+                (catch Exception _ nil))))))
+
+(defn parse-rfc1123
+  "A java.time date from an RSS pubDate (Wed, 16 Dec 2026 10:41:02 +0000), or nil."
+  [s]
+  (when (string? s)
+    (try (java.time.ZonedDateTime/parse s java.time.format.DateTimeFormatter/RFC_1123_DATE_TIME)
+         (catch Exception _ nil))))
 
 (defn iso-date
   "yyyy-MM-dd, for <time datetime> attributes and schema.org dates.
@@ -26,6 +47,14 @@
     :else (str date)))
 
 ;; Content
+
+(defn obfuscate
+  "s as decimal HTML entities, so scrapers don't read a plain email address
+  (the same trick content/pages/about.md uses). Hiccup 1.0.5 leaves element text
+  alone but escapes attribute values, so an obfuscated href must be written as a
+  raw HTML string, not a Hiccup attribute (see site.elsewhere/profile-link)."
+  [s]
+  (apply str (map #(str "&#" (int %) ";") s)))
 
 (defn make-snippet
   "The first figure and first three paragraphs of a rendered post, for abbreviated listings."
