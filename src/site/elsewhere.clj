@@ -18,7 +18,7 @@
 ;; Fetching
 
 (defn- http-get
-  "Body of a GET to url, or nil on any error or non-200 response."
+  "Body of a GET to url, or nil on any error or non-200 response (logged)."
   [url]
   (let [where (first (str/split url #"\?"))] ; for logs: never print the token
     (try
@@ -30,12 +30,13 @@
                         (.timeout (Duration/ofSeconds 10))
                         (.header "User-Agent" "schmud.de site build")
                         (.build))
-            response (.send client request (HttpResponse$BodyHandlers/ofString))]
-        (if (= 200 (.statusCode response))
-          (.body response)
-          (println "elsewhere: HTTP" (.statusCode response) "from" where)))
+            response (.send client request (HttpResponse$BodyHandlers/ofString))
+            status (.statusCode response)]
+        (cond
+          (= 200 status) (.body response)
+          :else (println "elsewhere: HTTP" status "from" where)))
       (catch Exception e
-        (println "elsewhere: fetch failed for" where "-" (.getMessage e))))))
+        (println "elsewhere: fetch failed for" where "-" (or (.getMessage e) (class e)))))))
 
 (defn fetch-received
   "Empty without a token."
@@ -67,6 +68,91 @@
            :html (text item :description)
            :date (parse-rfc1123 (text item :pubDate))}))
       (catch Exception e (println "elsewhere: bad Mastodon RSS -" (.getMessage e))))))
+
+;; Reply contexts https://indieweb.org/reply-context
+
+(defonce ^:private fetched-contexts (atom {})) ; id -> context, for builds that don't write
+
+(defn- excerpt
+  "s cut at a word boundary to about n characters, with … if shortened."
+  [s n]
+  (let [s (str/trim (str/replace (or s "") #"\s+" " "))]
+    (if (<= (count s) n)
+      s
+      (str (str/replace (subs s 0 n) #"\s+\S*$" "") "…"))))
+
+(defn fetch-reply-context
+  "{:context {...}} for target from XRay, or {:error reason}."
+  [target]
+  ;; XRay answers 200 even when it can't fetch the target; the reason is in the JSON.
+  (let [body (http-get (str "https://xray.p3k.io/parse?url=" (URLEncoder/encode target "UTF-8")))
+        parsed (when body (try (json/read-str body :key-fn keyword) (catch Exception _ nil)))
+        {:keys [type author published summary content]} (:data parsed)]
+    (cond
+      (nil? body) {:error "XRay unreachable"}
+      (nil? parsed) {:error "bad XRay JSON"}
+      (not= 200 (:code parsed 200)) {:error (str "HTTP " (:code parsed))}
+      (not= "entry" type) {:error "no h-entry found"}
+      :else {:context (into {} (remove (comp str/blank? str val))
+                            {:author-name (:name author)
+                             :author-url (:url author)
+                             ;; Only a photo that actually loads: an h-card can point at
+                             ;; an image that's gone (Jeremy Cherfas' returns 404).
+                             :author-photo (when-let [photo (:photo author)]
+                                             (when (http-get photo) photo))
+                             :published published
+                             ;; An author's summary is meant to be read whole; only the
+                             ;; opening-text fallback gets cut.
+                             :excerpt (if (str/blank? summary)
+                                        (excerpt (:text content) 280)
+                                        (str/trim summary))})})))
+
+(defn- insert-context!
+  "Writes :context into the entry with :id id in data-file, after its :id line,
+  keeping the rest of the file (comments, formatting) as it is."
+  [id context]
+  (let [text (slurp data-file)
+        marker (str ":id " (pr-str id))
+        start (str/index-of text marker)
+        line-start (inc (or (str/last-index-of text "\n" start) -1))
+        line-end (or (str/index-of text "\n" start) (count text))
+        indent (apply str (repeat (- start line-start) " "))
+        updated (str (subs text 0 line-end) "\n" indent ":context " (pr-str context) (subs text line-end))
+        tmp (java.io.File. (str data-file ".tmp"))]
+    (spit tmp updated)
+    (java.nio.file.Files/move (.toPath tmp) (.toPath (java.io.File. data-file))
+                              (into-array java.nio.file.CopyOption
+                                          [java.nio.file.StandardCopyOption/REPLACE_EXISTING
+                                           java.nio.file.StandardCopyOption/ATOMIC_MOVE]))))
+
+(defn read-data
+  "elsewhere.edn, with any contexts this build fetched but didn't write. Throws on a
+  duplicate :id: both notes would write the same /elsewhere/<id>.html."
+  []
+  (let [data (edn/read-string (slurp data-file))
+        fetched @fetched-contexts
+        dupes (for [[id n] (frequencies (map :id (:sent data))) :when (> n 1)] id)]
+    (when (seq dupes)
+      (throw (ex-info (str "elsewhere.edn: duplicate :id " (str/join ", " dupes)
+                           ". Give each note its own, e.g. add -2.")
+                      {:ids dupes})))
+    (update data :sent (partial mapv #(if (or (:context %) (not (fetched (:id %))))
+                                        %
+                                        (assoc % :context (fetched (:id %))))))))
+
+(defn fill-reply-contexts!
+  "Fetches a context for each sent note that has none. write? puts it in elsewhere.edn
+  (local builds); otherwise it's only kept for this build (server builds)."
+  [write?]
+  (doseq [{:keys [id target context]} (:sent (read-data))
+          :when (not context)]
+    (let [{fetched :context error :error} (fetch-reply-context target)]
+      (cond
+        error (println "elsewhere: no reply context for" target (str "(" error ")."
+                       " Add :context by hand in elsewhere.edn."))
+        write? (do (insert-context! id fetched)
+                   (println "elsewhere: added reply context for" target))
+        :else (swap! fetched-contexts assoc id fetched)))))
 
 ;; Shared markup
 
@@ -117,17 +203,16 @@
                      (obfuscate handle) "</a>")
                 [:a {:href url :rel rel} handle])
               [:span.mid-gray (if (= name "email") " via " " on ") name]]]))]
-    (section "Find me elsewhere"
-     ;; Tufte body text size; width:auto overrides Tufte's 55% so lines don't wrap.
-     [:table.collapse {:style "width:auto;font-size:1.4rem;line-height:1.9rem"}
-      [:tbody
-       (for [{:keys [group links]} groups]
-         ;; Table rows on wider screens; on phones the label stacks above its links.
-         [:tr.db.dt-row-ns
-          [:th.db.dtc-ns.tl.v-top.normal.mid-gray.nowrap.pb1.pb3-ns.pr4-ns
-           {:style "font-variant:small-caps;letter-spacing:0.04em"}
-           (str/lower-case group)]
-          [:td.db.dtc-ns.v-top.pb3 (map profile-link links)]])]])))
+    ;; Tufte body text size; width:auto overrides Tufte's 55% so lines don't wrap.
+    [:table.collapse {:style "width:auto;font-size:1.4rem;line-height:1.9rem"}
+     [:tbody
+      (for [{:keys [group links]} groups]
+        ;; Table rows on wider screens; on phones the label stacks above its links.
+        [:tr.db.dt-row-ns
+         [:th.db.dtc-ns.tl.v-top.normal.mid-gray.nowrap.pb1.pb3-ns.pr4-ns
+          {:style "font-variant:small-caps;letter-spacing:0.04em"}
+          (str/lower-case group)]
+         [:td.db.dtc-ns.v-top.pb3 (map profile-link links)]])]]))
 
 (defn note-url
   "Absolute permalink of a sent note, for its canonical URL, from :base-url in
@@ -137,18 +222,36 @@
 
 (defn- note-parts
   "The author card, note and In reply to line of a sent note, as siblings so the
-  caller can put them straight inside a <section> (Tufte CSS sizes section > p)."
-  [{:keys [id date target target-title target-author note]}]
-  (list
-   [:a.p-author.h-card.dn {:href "https://schmud.de/"}
-    [:img.u-photo {:src avatar-url :alt ""}]
-    [:span.p-name "David Schmudde"]]
-   [:p.e-content.p-name.mv1 note]
-   [:p.f5.gray.mv1.lh-copy
-    "In reply to " [:a.u-in-reply-to {:href target} target-title]
-    (when target-author (str " by " target-author))
-    ;; Site-relative, so the link also works under boot dev.
-    " · " [:a.u-url.gray {:href (str "/elsewhere/" id ".html")} (time-tag "dt-published" date)]]))
+  caller can put them straight inside a <section> (Tufte CSS sizes section > p).
+  with-context? adds the reply context above the note (note pages only). Exactly
+  one element carries u-in-reply-to: the context's h-cite if shown, else the link."
+  [{:keys [id date target target-title target-author note context]} & {:keys [with-context?]}]
+  (let [show-context? (and with-context? context)
+        {:keys [author-name author-url author-photo published excerpt]} context]
+    (list
+     ;; u-url explicitly: with u-photo present, mf2 parsers ignore the implied URL.
+     [:a.p-author.h-card.u-url.dn {:href "https://schmud.de/"}
+      [:img.u-photo {:src avatar-url :alt ""}]
+      [:span.p-name "David Schmudde"]]
+     (when show-context?
+       [:blockquote.u-in-reply-to.h-cite.ml0.pl3.bl.bw2.b--light-gray
+        [:p.f5.gray.lh-copy.mv1
+         (when author-name
+           [:a.p-author.h-card.gray {:href (or author-url target)}
+            (when author-photo
+              [:img.u-photo.br-100.v-mid.mr2 {:src author-photo :alt "" :style "width:1.4rem;height:1.4rem"}])
+            [:span.p-name author-name]])
+         (when author-name " · ")
+         [:a.u-url.p-name.gray {:href target} target-title]
+         (when published (list " · " (time-tag "dt-published" published)))]
+        ;; Smaller and gray, so the reply below stands out from what it quotes.
+        (when excerpt [:p.p-summary.mid-gray.mv2 {:style "font-size:1.2rem;line-height:1.8rem"} excerpt])])
+     [:p.e-content.p-name.mv1 note]
+     [:p.f5.gray.mv1.lh-copy
+      "In reply to " [(if show-context? :a :a.u-in-reply-to) {:href target} target-title]
+      (when target-author (str " by " target-author))
+      ;; Site-relative, so the link also works under boot dev.
+      " · " [:a.u-url.gray {:href (str "/elsewhere/" id ".html")} (time-tag "dt-published" date)]])))
 
 (defn received-section
   "Webmentions from other sites, grouped by which of my pages they're about, most
@@ -217,8 +320,6 @@
 
 ;; Pages
 
-(defn read-data [] (edn/read-string (slurp data-file)))
-
 (defn render-note
   "The permalink page for one sent note, elsewhere/<id>.html."
   [global-meta {:keys [id target-title note] :as entry}]
@@ -233,7 +334,7 @@
                    ;; so Tufte CSS gives the same margins.
                    [:article.h-entry {:id id}
                     [:header [:h1.btf-font title]]
-                    [:section (note-parts entry)]
+                    [:section (note-parts entry :with-context? true)]
                     (webmention-form url)
                     [:section [:p.f5 [:a {:href "/elsewhere/"} "← All conversations elsewhere"]]]])))
 

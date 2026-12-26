@@ -6,7 +6,9 @@
   "Profiles that are also David Schmudde, for schema.org sameAs. Wikidata Q124632605 links back to schmud.de."
   ["https://www.wikidata.org/wiki/Q124632605"
    "https://merveilles.town/@schmudde"
-   "https://github.com/schmudde"])
+   "https://github.com/schmudde"
+   "https://orcid.org/0000-0001-9223-3562"
+   "https://bsky.app/profile/schmudde.bsky.social"])
 
 ;; Dates
 

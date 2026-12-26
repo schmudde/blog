@@ -192,6 +192,19 @@ This is the build task that builds the static site.
 TODO: why do all ~css/~ dirs update every time I render, but not the ~*.css~ files
 
 #+BEGIN_SRC clojure :tangle yes :tangle build.boot
+(deftask reply-contexts
+  "Fills in a missing :context (a snippet of the post replied to) for each sent note
+  in src/site/elsewhere.edn, from XRay. Local builds write it into the file to be
+  committed; server builds (BOOT_AS_ROOT=yes, set by server/build-and-deploy.bb) only
+  use it for that build, so the server's checkout never changes. A failed fetch
+  writes nothing and is retried next build."
+  []
+  (require 'site.elsewhere)
+  (let [fill! (resolve 'site.elsewhere/fill-reply-contexts!)]
+    (with-pre-wrap fileset
+      (fill! (not= "yes" (System/getenv "BOOT_AS_ROOT")))
+      fileset)))
+
 (deftask elsewhere-notes
   "Writes public/elsewhere/<id>.html for each sent note in src/site/elsewhere.edn,
   the permalink to send webmentions from. /elsewhere/ itself is a perun/static page."
@@ -242,6 +255,7 @@ TODO: why do all ~css/~ dirs update every time I render, but not the ~*.css~ fil
           (perun/static :renderer 'site.timeline/render
                         :page "timeline.html"
                         :meta {:type "page"})
+          (reply-contexts)
           ;; A collection, not static, so render gets every post's title for received mentions.
           (perun/collection :renderer 'site.elsewhere/render
                             :page "elsewhere/index.html"

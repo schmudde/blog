@@ -1,12 +1,20 @@
 ;;   After deploying a new entry, send it from https://indiewebify.me/send-webmentions/
 ;;   with that page as the source, NOT https://schmud.de/elsewhere/
 {:profiles [{:group "Social"
-             :links [{:name "Mastodon" :handle "@schmudde@merveilles.town" :url "https://merveilles.town/@schmudde" :icon "fab fa-mastodon"}]}
+             :links [{:name "Mastodon" :handle "@schmudde@merveilles.town" :url "https://merveilles.town/@schmudde" :icon "fab fa-mastodon"}
+                     ;; Font Awesome 5.14 has no Bluesky icon.
+                     {:name "Bluesky" :handle "@schmudde.bsky.social" :url "https://bsky.app/profile/schmudde.bsky.social" :icon "fas fa-cloud"}
+                     {:name "Spotify" :handle "dschmudde" :url "https://open.spotify.com/user/dschmudde" :icon "fab fa-spotify"}]}
+            {:group "Portfolio"
+             :links [{:name "SoundCloud" :handle "schmudde" :url "https://soundcloud.com/schmudde" :icon "fab fa-soundcloud"}]}
             {:group "Code"
              :links [{:name "GitHub" :handle "schmudde" :url "https://github.com/schmudde" :icon "fab fa-github"}
-                     {:name "Codeberg" :handle "schmudde" :url "https://codeberg.org/schmudde" :icon "fas fa-code-branch"}]}
+                     {:name "Codeberg" :handle "schmudde" :url "https://codeberg.org/schmudde" :icon "fas fa-code-branch"}
+                     {:name "Nextjournal" :handle "schmudde" :url "https://nextjournal.com/schmudde" :icon "fas fa-book-open"}]}
             {:group "Reference"
-             :links [{:name "Wikidata" :handle "Q124632605" :url "https://www.wikidata.org/wiki/Q124632605" :icon "fab fa-wikipedia-w"}]}
+             :links [{:name "Wikidata" :handle "Q124632605" :url "https://www.wikidata.org/wiki/Q124632605" :icon "fab fa-wikipedia-w"}
+                     {:name "ORCID" :handle "0000-0001-9223-3562" :url "https://orcid.org/0000-0001-9223-3562" :icon "fab fa-orcid"}
+                     {:name "LinkedIn" :handle "schmudde" :url "https://www.linkedin.com/in/schmudde" :icon "fab fa-linkedin"}]}
             {:group "Subscribe"
              :links [{:name "RSS" :handle "Beyond the Frame" :url "https://schmud.de/feed.rss" :icon "fas fa-rss" :rel nil}
                      {:name "RSS" :handle "Clojure posts" :url "https://schmud.de/btf-clojure-feed.rss" :icon "fas fa-rss" :rel nil}
@@ -14,15 +22,25 @@
             {:group "Contact"
              :links [{:name "email" :handle "d@schmud.de" :url "mailto:d@schmud.de" :icon "fas fa-envelope"}]}
             {:group "Inactive Accounts"
-             :links [{:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :icon "fab fa-twitter"}]}]
+             :links [{:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :icon "fab fa-twitter"}
+                     {:name "Tumblr" :handle "schmudde" :url "https://schmudde.tumblr.com" :icon "fab fa-tumblr"}]}]
 
- :sent [{:id "2026-12-24-cherfas"
+ :sent [{:id "2026-12-26-cherfas"
+         :context {:author-name "Jeremy Cherfas", :author-url "https://stream.jeremycherfas.net/profile/jeremy", :author-photo "https://stream.jeremycherfas.net/file/4dccb927455571be0c6db7a75027ae4c/thumb.jpg", :published "2026-12-26T14:39:32+00:00", :excerpt "I'm not sure I understand the question. I don't have a view on the database component of idno. It just works, and there are options for which database you want to use. I'm not on a static site, because idno is not static. So, not sure of the ideal to which that might be…"}
+             :date "2026-12-26"
+             :target "https://stream.jeremycherfas.net/2026/i039m-not-sure-i-understand-the-question"
+             :target-title "I'm not sure I understand the question"
+             :target-author "Jeremy Cherfas"
+             :note "You said that idno couldn't export your data. I'm also trying to ensure that my writing doesn't get locked away in a database. So far hosting a static site built from markdown files helps me keep everything readable and (hopefully) easy to move to a different system if I want to in the future."}
+        {:id "2026-12-24-cherfas"
+         :context {:author-name "Jeremy Cherfas", :author-url "https://jeremycherfas.net", :published "2026-12-10T14:04:00+01:00", :excerpt "The platform I used to rely on for microblogging, and which I abandoned because even its developer had stopped using it, has been getting a lot of love from that developer and his AI assistants. So now I have to reconsider my options. Again. I like the idea of being able to…"}
          :date "2026-12-24"
          :target "https://jeremycherfas.net/blog/backing-out-of-microblog"
          :target-title "Backing out of micro.blog"
          :target-author "Jeremy Cherfas"
          :note "I'm a bit unclear on what you think about the database component of idno. If you're on a static site, it definitely seems antithetical to the ideal."}
         {:id "2026-12-24-durnell"
+         :context {:author-name "Tracy Durnell", :author-url "https://tracydurnell.com/", :published "2026-05-30", :excerpt "I encountered a proposition that original form and style are the aspects of writing that an LLM cannot mimic, thus human writers may start innovating on form as a way to compete in an oversaturated writing market (and demonstrate their humanity)."}
          :date "2026-12-24"
          :target "https://tracydurnell.com/2026/05/30/imagining-human-oriented-online-posts/"
          :target-title "Imagining human-oriented online posts"
