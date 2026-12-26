@@ -206,9 +206,10 @@
         (perun/static :renderer 'site.timeline/render
                       :page "timeline.html"
                       :meta {:type "page"})
-        (perun/static :renderer 'site.elsewhere/render
-                      :page "elsewhere/index.html"
-                      :meta {:type "page"})
+        ;; A collection, not static, so render gets every post's title for received mentions.
+        (perun/collection :renderer 'site.elsewhere/render
+                          :page "elsewhere/index.html"
+                          :filterer (apply every-pred [(some-fn book? post? program? page?) published?]))
         (elsewhere-notes)
         (perun/collection :renderer 'site.previous-entries/render
                           :page "previous-entries.html"

@@ -20,14 +20,15 @@
     :else (.format (java.time.format.DateTimeFormatter/ofPattern "MMMM dd, yyyy") date)))
 
 (defn parse-date-string
-  "A java.time date from an ISO timestamp (2026-11-03T17:53:23Z, as webmention.io
-  sends) or a plain yyyy-MM-dd (as in src/site/elsewhere.edn), or nil."
+  "A java.time date from an ISO timestamp with an offset (2026-11-03T17:53:23Z, as
+  webmention.io sends), one without (2024-02-08T10:47:48, as some sites publish),
+  or a plain yyyy-MM-dd (as in src/site/elsewhere.edn); nil if none fit."
   [s]
   (when (string? s)
-    (try (java.time.OffsetDateTime/parse s)
-         (catch Exception _
-           (try (.atStartOfDay (java.time.LocalDate/parse s))
-                (catch Exception _ nil))))))
+    (some (fn [parse] (try (parse s) (catch Exception _ nil)))
+          [#(java.time.OffsetDateTime/parse %)
+           #(java.time.LocalDateTime/parse %)
+           #(.atStartOfDay (java.time.LocalDate/parse %))])))
 
 (defn parse-rfc1123
   "A java.time date from an RSS pubDate (Wed, 16 Dec 2026 10:41:02 +0000), or nil."

@@ -150,42 +150,60 @@
     ;; Site-relative, so the link also works under boot dev.
     " · " [:a.u-url.gray {:href (str "/elsewhere/" id ".html")} (time-tag "dt-published" date)]]))
 
-(defn received-section [all-mentions]
-  (let [verbs {"in-reply-to" "replied to"
-               "like-of" "liked"
-               "repost-of" "reposted"
-               "bookmark-of" "bookmarked"
-               "mention-of" "mentioned"
-               "rsvp" "RSVPed to"}
+(defn received-section
+  "Webmentions from other sites, grouped by which of my pages they're about, most
+  recently discussed first. titles maps my canonical URLs to page titles."
+  [all-mentions titles]
+  (let [verbs {"in-reply-to" "replied"
+               "like-of" "liked it"
+               "repost-of" "reposted it"
+               "bookmark-of" "bookmarked it"
+               "mention-of" "mentioned it"
+               "rsvp" "RSVPed"}
         host (fn [url] (try (str/replace (.getHost (URI. url)) #"^www\." "") (catch Exception _ url)))
-        ;; Readable label for one of my URLs: the path without .html, or the home page.
-        short-target (fn [url]
-                       (let [path (str/replace (or url "") #"^https?://(www\.)?schmud\.de/?" "")]
-                         (if (str/blank? path) "the home page" (str/replace path #"\.html$" ""))))
-        ;; Sending a note's webmentions also notifies schmud.de (the note links home);
-        ;; those aren't conversations.
-        mentions (remove #(= "schmud.de" (host (:url %))) all-mentions)]
+        ;; A page title, else the path without .html, else the home page.
+        page-label (fn [url]
+                     (or (get titles url)
+                         (let [path (str/replace (or url "") #"^https?://(www\.)?schmud\.de/?" "")]
+                           (if (str/blank? path) "the home page" (str/replace path #"\.html$" "")))))
+        ;; Sending a note's webmentions also notifies schmud.de (the note links
+        ;; home); those aren't conversations.
+        mentions (remove #(= "schmud.de" (host (:url %))) all-mentions)
+        by-target (group-by :wm-target mentions)
+        targets (distinct (map :wm-target mentions))
+        mention-line
+        (fn [{:keys [author url wm-property wm-received published content]}]
+          (let [{aname :name aphoto :photo aurl :url} author
+                text (some-> content :text str/trim not-empty)]
+            [:li.h-cite.flex.items-start.mb2
+             (if (str/blank? aphoto)
+               [:span.dib.mr2.br-100.bg-light-gray {:style "width:1.4rem;height:1.4rem;flex:none"}]
+               [:img.mr2.br-100 {:src aphoto :alt "" :loading "lazy" :style "width:1.4rem;height:1.4rem;flex:none"}])
+             [:div.lh-copy
+              [:a.p-author.h-card {:href (if (str/blank? aurl) url aurl)}
+               (if (str/blank? aname) (host url) aname)]
+              ;; A named author gets the site too: "schmudde on lobste.rs".
+              [:span.gray (when-not (str/blank? aname) (str " on " (host url)))
+               " " (get verbs wm-property "mentioned it") " · "]
+              [:a.u-url.gray {:href url} (time-tag "dt-published" (or published wm-received))]
+              (when text
+                [:span.db.f5.mv1.e-content (if (> (count text) 280) (str (subs text 0 280) "…") text)])]]))]
     (section "Conversations about this site"
      (if (empty? mentions)
        (empty-note "Nothing here right now.")
-       [:ul.list.pa0.ma0
-        (for [{:keys [author url wm-property wm-target wm-received published content]} mentions
-              :let [{aname :name aphoto :photo aurl :url} author
-                    text (some-> content :text str/trim not-empty)]]
-          [:li.h-cite.mb3.flex.items-start
-           (if (str/blank? aphoto)
-             [:span.dib.w2.h2.mr3.br-100.bg-light-gray]
-             [:img.w2.h2.mr3.br-100 {:src aphoto :alt "" :loading "lazy"}])
-           [:div
-            [:a.p-author.h-card.b {:href (if (str/blank? aurl) url aurl)}
-             (if (str/blank? aname) (host url) aname)]
-            " " (get verbs wm-property "mentioned") " "
-            [:a {:href wm-target} (short-target wm-target)]
-            (when text
-              [:span.db.f5.mv1.e-content (if (> (count text) 280) (str (subs text 0 280) "…") text)])
-            [:span.db.f5.gray
-             [:a.u-url.gray {:href url} (host url)]
-             " · " (time-tag "dt-published" (or published wm-received))]]])]))))
+       (let [page-group (fn [target]
+                          [:li.mb4
+                           [:a.b {:href target} (page-label target)]
+                           [:ul.list.pl0.mt2.f5 (map mention-line (by-target target))]])
+             ;; The most recently discussed pages show; the rest fold into a
+             ;; <details> toggle (no JavaScript).
+             [recent older] (split-at 10 targets)]
+         (list
+          [:ul.list.pa0.ma0 (map page-group recent)]
+          (when (seq older)
+            [:details
+             [:summary.pointer.gray.mb3 (str "Show " (count older) " more")]
+             [:ul.list.pa0.ma0 (map page-group older)]])))))))
 
 (defn toot-section [toot]
   (section "Latest on Mastodon"
@@ -219,8 +237,9 @@
                     (webmention-form url)
                     [:section [:p.f5 [:a {:href "/elsewhere/"} "← All conversations elsewhere"]]]])))
 
-(defn render [{global-meta :meta}]
+(defn render [{global-meta :meta entries :entries}]
   (let [{:keys [profiles sent]} (read-data)
+        titles (into {} (map (juxt :canonical-url :title) entries))
         page-url (str (:base-url global-meta) "elsewhere/")
         ;; One sent note as an h-entry. A <section>, so its paragraphs are
         ;; section > p and get Tufte's text width, like the note pages.
@@ -241,6 +260,6 @@
                      "Replies to my posts arrive by " [:a {:href "https://indieweb.org/Webmention"} "webmention"] "."]
                     (profiles-section profiles)
                     sent-section
-                    (received-section (fetch-received))
+                    (received-section (fetch-received) titles)
                     (toot-section (fetch-latest-toot))
                     (webmention-form page-url)])))
