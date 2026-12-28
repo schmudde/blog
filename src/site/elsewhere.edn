@@ -20,7 +20,8 @@
                      {:name "RSS" :handle "Clojure posts" :url "https://schmud.de/btf-clojure-feed.rss" :icon "fas fa-rss" :rel nil}
                      {:name "email" :handle "the newsletter" :url "/pages/feeds.html" :icon "fas fa-envelope-open-text" :rel nil}]}
             {:group "Contact"
-             :links [{:name "email" :handle "d@schmud.de" :url "mailto:d@schmud.de" :icon "fas fa-envelope"}]}
+             :links [{:name "email" :handle "d@schmud.de" :url "mailto:d@schmud.de" :icon "fas fa-envelope"}
+                     {:name "phone" :handle "+1 (917) 994-1620" :url "tel:+19179941620" :icon "fas fa-phone" :rel nil}]}
             {:group "Inactive Accounts"
              :links [{:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :icon "fab fa-twitter"}
                      {:name "Tumblr" :handle "schmudde" :url "https://schmudde.tumblr.com" :icon "fab fa-tumblr"}]}]

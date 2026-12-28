@@ -3,7 +3,7 @@
             [clojure.edn :as edn]
             [clojure.string :as str]
             [clojure.xml :as xml]
-            [site.layout :refer [body-template avatar-url]]
+            [site.layout :refer [body-template avatar-url profile-card]]
             [site.utils :refer [format-date obfuscate parse-date-string parse-rfc1123]])
   (:import [java.net URI URLEncoder]
            [java.net.http HttpClient HttpRequest HttpResponse$BodyHandlers]
@@ -320,11 +320,13 @@
 
 ;; Pages
 
+(defn- note-title [{:keys [target-title]}] (str "Re: " target-title))
+
 (defn render-note
   "The permalink page for one sent note, elsewhere/<id>.html."
-  [global-meta {:keys [id target-title note] :as entry}]
+  [global-meta {:keys [id note] :as entry}]
   (let [url (note-url global-meta id)
-        title (str "Re: " target-title)]
+        title (note-title entry)]
     (body-template global-meta
                    {:title title
                     :description note
@@ -340,8 +342,11 @@
 
 (defn render [{global-meta :meta entries :entries}]
   (let [{:keys [profiles sent]} (read-data)
-        titles (into {} (map (juxt :canonical-url :title) entries))
         page-url (str (:base-url global-meta) "elsewhere/")
+        ;; Post titles from perun, plus the note pages and this page, which perun doesn't know.
+        titles (-> (into {} (map (juxt :canonical-url :title) entries))
+                   (into (map (juxt #(note-url global-meta (:id %)) note-title) sent))
+                   (assoc page-url "Elsewhere"))
         ;; One sent note as an h-entry. A <section>, so its paragraphs are
         ;; section > p and get Tufte's text width, like the note pages.
         note-entry (fn [{:keys [id] :as entry}]
@@ -357,8 +362,7 @@
                     :og-type "website"}
                    [:article
                     [:h1.btf-font "Elsewhere"]
-                    [:p "Conversations I've had across the web, and where else you can find me. "
-                     "Replies to my posts arrive by " [:a {:href "https://indieweb.org/Webmention"} "webmention"] "."]
+                    (profile-card)
                     (profiles-section profiles)
                     sent-section
                     (received-section (fetch-received) titles)

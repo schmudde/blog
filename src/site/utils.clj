@@ -1,4 +1,6 @@
-(ns site.utils)
+(ns site.utils
+  (:require [clojure.edn :as edn]
+            [clojure.string :as str]))
 
 ;; Identity
 
@@ -9,6 +11,17 @@
    "https://github.com/schmudde"
    "https://orcid.org/0000-0001-9223-3562"
    "https://bsky.app/profile/schmudde.bsky.social"])
+
+(defn rel-me-urls
+  "Profile URLs from src/site/elsewhere.edn that get rel=\"me\" (the default unless a
+  link sets :rel), Every page carries them as <link rel=\"me\"> in <head>.
+  Mastodon's verified link and IndieAuth look for them on the home page."
+  []
+  (for [{:keys [links]} (:profiles (edn/read-string (slurp "src/site/elsewhere.edn")))
+        {:keys [url] :as link} links
+        :when (and (= "me" (get link :rel "me"))
+                   (not (str/starts-with? url "mailto:")))]
+    url))
 
 ;; Dates
 

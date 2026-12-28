@@ -1,5 +1,6 @@
 (ns site.layout
-  (:require [hiccup.page :as page]))
+  (:require [hiccup.page :as page]
+            [site.utils :refer [rel-me-urls]]))
 
 (def analytics [:script {:data-goatcounter "https://beyondtheframe.goatcounter.com/count"
                          :async true :src "//gc.zgo.at/count.js"}])
@@ -44,6 +45,8 @@
 
    ;; Webmention
    [:link {:rel "webmention" :href "https://webmention.io/schmud.de/webmention"}]
+   ;; Profiles live on /elsewhere/; rel="me" stays on every page for verification.
+   (for [url (rel-me-urls)] [:link {:rel "me" :href url}])
    [:link {:rel "pingback" :href "https://webmention.io/schmud.de/xmlrpc"}]
 
    ;; IndieAuth
@@ -90,26 +93,29 @@
 
 (def avatar-url "https://s.gravatar.com/avatar/4c272d7a0e4b25c5126a93372d8403b6?s=80")
 
+(defn profile-card
+  "David's h-card as a byline: photo, name, site, place. The header of /elsewhere/.
+  The phone number is listed with Contact on that page; p-tel carries it here."
+  []
+  [:div.h-card.flex.items-center.mv4
+   [:img.u-photo.br-100.mr3.ba.b--black-10 {:src avatar-url :alt "" :style "width:4.5rem;height:4.5rem"}]
+   [:div
+    [:a.p-name.u-url.u-uid.link.near-black.no-tufte-underline
+     {:href "https://schmud.de/" :rel "me" :style "font-size:1.8rem"} "David Schmudde"]
+    [:div.gray {:style "font-size:1.2rem"}
+     [:span.p-org "Beyond the Frame"] " · "
+     [:span.p-locality "Turin"] ", " [:span.p-country-name "Italy"]]
+    [:data.p-tel {:value "+1-917-994-1620"}]]])
+
 (defn footer-template []
-  [:div {:class "h-card"}
-   [:article.mw5.center.bg-white.br3.pa3.pa4-ns.mv3.ba.b--black-10
-    [:div.tc
-     [:img.br-100.h4.w4.dib.ba.b--black-05.pa2 {:class "u-photo" :title "avatar" :src avatar-url}]
-     [:h1.f3.mb2 [:span {:class "p-name"} "David Schmudde"]]
-     [:h2.f5.fw4.gray.mt0 [:span {:class "p-org"} "Beyond the Frame"]]
-     [:div
-      [:span {:class "p-locality"} "Turin, "]
-      [:span {:class "p-country-name" :title "Italy"} "IT"]]
-     [:div {:class "p-tel"} "+1 (917) 994-1620"]
-     ]]
-   ;; `no-tufte-underline`: https://github.com/edwardtufte/tufte-css/issues/137
-   [:ul.list.ma0.pa0
-    [:li.dib.mr2 [:a.link.near-black.hover-silver.dib.h2.w2.mr3.no-tufte-underline {:href "https://schmud.de/" :title "Personal Website" :class "u-url"} [:i {:class "fa fa-home"}]]]
-    [:li.dib.mr2 [:a.link.near-black.hover-silver.dib.h2.w2.mr3.no-tufte-underline {:href "https://merveilles.town/@schmudde" :title "Mastodon Profile" :rel "me" :class "u-url"} [:i {:class "fab fa-mastodon"}]]]
-    [:li.dib.mr2 [:a.link.near-black.hover-silver.dib.h2.w2.mr3.no-tufte-underline {:href "https://x.com/dschmudde" :title "Twitter Profile" :rel "me" :class "u-url"} [:i {:class "fab fa-twitter"}]]]
-    [:li.dib.mr2 [:a.link.near-black.hover-silver.dib.h2.w2.mr3.no-tufte-underline {:href "https://github.com/schmudde" :title "GitHub Profile" :rel "me" :class "u-url"} [:i {:class "fab fa-github"}]]]
-    [:li.dib.mr2 [:a.link.near-black.hover-silver.dib.h2.w2.mr3.no-tufte-underline {:href "https://www.wikidata.org/wiki/User:Schmudde" :title "Wikidata Profile" :rel "me" :class "u-url"} [:i {:class "fab fa-wikipedia-w"}]]]
-    ]
+  [:div
+   ;; A small h-card on every page, so posts and the home page keep a representative
+   ;; author; the full card and profiles are on /elsewhere/.
+   [:p.h-card.f5.mv3
+    [:a.u-url.u-uid.link.near-black.no-tufte-underline {:href "https://schmud.de/"}
+     [:img.u-photo.br-100.v-mid.mr2 {:src avatar-url :alt "" :style "width:2rem;height:2rem"}]
+     [:span.p-name "David Schmudde"]]
+    " · " [:a {:href "/elsewhere/"} "Find me elsewhere"]]
       ;; Convert Kit "Powell Form"
    [:script {:data-uid "0fd8364fa2" :src "https://schmudde.kit.com/0fd8364fa2/index.js" :async "async"}]
    ])
