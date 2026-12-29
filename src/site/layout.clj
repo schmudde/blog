@@ -102,7 +102,7 @@
    [:div
     [:a.p-name.u-url.u-uid.link.near-black.no-tufte-underline
      {:href "https://schmud.de/" :rel "me" :style "font-size:1.8rem"} "David Schmudde"]
-    [:div.gray {:style "font-size:1.2rem"}
+    [:div.mid-gray {:style "font-size:1.2rem"}
      [:span.p-org "Beyond the Frame"] " · "
      [:span.p-locality "Turin"] ", " [:span.p-country-name "Italy"]]
     [:data.p-tel {:value "+1-917-994-1620"}]]])

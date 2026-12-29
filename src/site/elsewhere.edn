@@ -1,20 +1,28 @@
 ;;   After deploying a new entry, send it from https://indiewebify.me/send-webmentions/
 ;;   with that page as the source, NOT https://schmud.de/elsewhere/
+;; :since = earliest signup email found by Yorba (2026-10-30 export).
 {:profiles [{:group "Social"
              :links [{:name "Mastodon" :handle "@schmudde@merveilles.town" :url "https://merveilles.town/@schmudde" :icon "fab fa-mastodon"}
                      ;; Font Awesome 5.14 has no Bluesky icon.
                      {:name "Bluesky" :handle "@schmudde.bsky.social" :url "https://bsky.app/profile/schmudde.bsky.social" :icon "fas fa-cloud"}
                      {:name "Spotify" :handle "dschmudde" :url "https://open.spotify.com/user/dschmudde" :icon "fab fa-spotify"}]}
             {:group "Portfolio"
-             :links [{:name "SoundCloud" :handle "schmudde" :url "https://soundcloud.com/schmudde" :icon "fab fa-soundcloud"}]}
+             :links [{:name "SoundCloud" :handle "schmudde" :url "https://soundcloud.com/schmudde" :icon "fab fa-soundcloud"}
+                     {:name "Vimeo" :handle "schmudde" :url "https://vimeo.com/schmudde" :since "2013-11-20" :icon "fab fa-vimeo-v"}
+                     {:name "YouTube" :handle "@schmudde" :url "https://www.youtube.com/@schmudde" :since "2015-07-31" :icon "fab fa-youtube"}
+                     {:name "Flickr" :handle "schmudde" :url "https://www.flickr.com/photos/schmudde" :since "2015-01-28" :icon "fab fa-flickr"}
+                     ;; Font Awesome 5.14 has no Freesound icon.
+                     {:name "Freesound" :handle "schmudde" :url "https://freesound.org/people/schmudde/" :since "2015-11-11" :icon "fas fa-wave-square"}]}
             {:group "Code"
              :links [{:name "GitHub" :handle "schmudde" :url "https://github.com/schmudde" :icon "fab fa-github"}
                      {:name "Codeberg" :handle "schmudde" :url "https://codeberg.org/schmudde" :icon "fas fa-code-branch"}
                      {:name "Nextjournal" :handle "schmudde" :url "https://nextjournal.com/schmudde" :icon "fas fa-book-open"}]}
             {:group "Reference"
              :links [{:name "Wikidata" :handle "Q124632605" :url "https://www.wikidata.org/wiki/Q124632605" :icon "fab fa-wikipedia-w"}
+                     {:name "Wikimedia Commons" :handle "User:Schmudde" :url "https://commons.wikimedia.org/wiki/User:Schmudde" :since "2014-03-10" :icon "fab fa-wikipedia-w"}
+                     {:name "Internet Archive" :handle "schmudde" :url "https://archive.org/details/@schmudde/favorites" :since "2014-03-22" :icon "fas fa-book"}
                      {:name "ORCID" :handle "0000-0001-9223-3562" :url "https://orcid.org/0000-0001-9223-3562" :icon "fab fa-orcid"}
-                     {:name "LinkedIn" :handle "schmudde" :url "https://www.linkedin.com/in/schmudde" :icon "fab fa-linkedin"}]}
+                     {:name "LinkedIn" :handle "schmudde" :url "https://www.linkedin.com/in/schmudde" :since "2015-05-18" :icon "fab fa-linkedin"}]}
             {:group "Subscribe"
              :links [{:name "RSS" :handle "Beyond the Frame" :url "https://schmud.de/feed.rss" :icon "fas fa-rss" :rel nil}
                      {:name "RSS" :handle "Clojure posts" :url "https://schmud.de/btf-clojure-feed.rss" :icon "fas fa-rss" :rel nil}
@@ -23,8 +31,47 @@
              :links [{:name "email" :handle "d@schmud.de" :url "mailto:d@schmud.de" :icon "fas fa-envelope"}
                      {:name "phone" :handle "+1 (917) 994-1620" :url "tel:+19179941620" :icon "fas fa-phone" :rel nil}]}
             {:group "Inactive Accounts"
-             :links [{:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :icon "fab fa-twitter"}
-                     {:name "Tumblr" :handle "schmudde" :url "https://schmudde.tumblr.com" :icon "fab fa-tumblr"}]}]
+             :links [{:name "X" :handle "@dschmudde" :url "https://x.com/dschmudde" :since "2014-02-11" :icon "fab fa-twitter"}
+                     {:name "Tumblr" :handle "schmudde" :url "https://schmudde.tumblr.com" :since "2016-01-07" :icon "fab fa-tumblr"}]}]
+
+ ;; Newsletters I read and recommend, shown on /elsewhere/.
+ ;; :synopsis = the page's og:description, verbatim. On Substack, minus the
+ ;; "Click to read X, by Y, a Substack publication…" that Substack appends.
+ :newsletters [{:name "Amazing CTO"
+                :author "Stephan Schmidt"
+                :url "https://www.amazingcto.com/cto-newsletter/"
+                :frequency "weekly"
+                :synopsis "Join 5000+ CTOs getting weekly curated links, CTO job market updates, and opinionated takes from an experienced CTO coach. Every Sunday."}
+               ;; No newsletter page: the signup form is on the homepage.
+               {:name "Data Transfer Initiative"
+                :url "https://dtinit.org/"
+                :frequency "monthly"
+                :synopsis "Home page for the Data Transfer Initiative, a nonprofit organization dedicated to promoting data transfers"}
+               {:name "SED PAZ"
+                :author "Shanti Escalante-De Mattei"
+                :url "https://sedpaz.substack.com/"}
+               {:name "LI-MA – Living Media Art"
+                :url "https://limamediaart.substack.com/"
+                :synopsis "LI-MA is a platform and knowledge sharing centre for digital and media art in Amsterdam."}
+               {:name "Abort Retry Fail"
+                :author "Bradford Morgan White"
+                :url "https://www.abortretry.fail/"
+                :synopsis "Abort Retry Fail attempts to cover the history of the computing industry."}
+               {:name "Cabinet of Wonders"
+                :author "Samuel Arbesman"
+                :url "https://arbesman.substack.com/"
+                :synopsis "Be prepared for radical interdisciplinarity: science + technology + complexity + humanities + wonder."}
+               {:name "Computer Ads from the Past"
+                :author "John Paul Wohlscheid"
+                :url "https://computeradsfromthepast.substack.com/"
+                :synopsis "Did you ever stare at the ads in your favorite computer magazine and wish you could afford those cool systems or games? I have. Now I look back at computer history through those ads. I also republish interviews and comics from those magazines."}
+               {:name "Goto 10"
+                :author "Paul Lefebvre"
+                :url "https://www.goto10retro.com/"
+                :synopsis "All things Atari (consoles, 8-bit computers and the ST) plus Apple, Commodore and other retro favorites."}
+               {:name "Charlie Hooper-Williams"
+                :url "https://charliehooperwilliams.substack.com/"
+                :synopsis "A newsletter about how we think about music, and how and why that's important. Mostly."}]
 
  :sent [{:id "2026-12-26-cherfas"
          :context {:author-name "Jeremy Cherfas", :author-url "https://stream.jeremycherfas.net/profile/jeremy", :author-photo "https://stream.jeremycherfas.net/file/4dccb927455571be0c6db7a75027ae4c/thumb.jpg", :published "2026-12-26T14:39:32+00:00", :excerpt "I'm not sure I understand the question. I don't have a view on the database component of idno. It just works, and there are options for which database you want to use. I'm not on a static site, because idno is not static. So, not sure of the ideal to which that might be…"}
