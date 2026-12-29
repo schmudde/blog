@@ -175,3 +175,29 @@ a.link-card .link-card-desc {
     font-size: 1rem;
     color: #444;
 }
+
+/* /elsewhere/ section headings: smaller on phones so long ones fit on one line.
+   30em is Tachyons' -ns breakpoint, as used elsewhere on that page. */
+@media screen and (max-width: 30em) {
+    h2.elsewhere-h2 {
+        font-size: 1.5rem;
+    }
+    /* Profile table: a bit smaller, handle on one line, service and date on a
+       small line under it. !important beats the table's inline style. */
+    table.elsewhere-profiles {
+        font-size: 1.25rem !important;
+        line-height: 1.6rem !important;
+    }
+    table.elsewhere-profiles td > div {
+        margin-bottom: 0.6rem;
+        overflow-wrap: anywhere;
+    }
+    .elsewhere-profile-meta {
+        display: block;
+        font-size: 1.05rem;
+        line-height: 1.4rem;
+    }
+    .elsewhere-profile-meta time {
+        font-size: inherit !important;
+    }
+}

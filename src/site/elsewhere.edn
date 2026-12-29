@@ -21,6 +21,7 @@
              :links [{:name "Wikidata" :handle "Q124632605" :url "https://www.wikidata.org/wiki/Q124632605" :icon "fab fa-wikipedia-w"}
                      {:name "Wikimedia Commons" :handle "User:Schmudde" :url "https://commons.wikimedia.org/wiki/User:Schmudde" :since "2014-03-10" :icon "fab fa-wikipedia-w"}
                      {:name "Internet Archive" :handle "schmudde" :url "https://archive.org/details/@schmudde/favorites" :since "2014-03-22" :icon "fas fa-book"}
+                     {:name "IMDb" :handle "nm3263627" :url "https://www.imdb.com/name/nm3263627/" :since "2012-07-03" :icon "fab fa-imdb"}
                      {:name "ORCID" :handle "0000-0001-9223-3562" :url "https://orcid.org/0000-0001-9223-3562" :icon "fab fa-orcid"}
                      {:name "LinkedIn" :handle "schmudde" :url "https://www.linkedin.com/in/schmudde" :since "2015-05-18" :icon "fab fa-linkedin"}]}
             {:group "Subscribe"
